@@ -24,7 +24,7 @@ def clock(ts):
     return ts.strftime("%I:%M %p").lstrip("0").lower()
 
 
-def analyse(totals, fox, prices, usage):
+def analyse(totals, fox, prices, usage, ev=None):
     """Returns {"score", "rating", "parts", "metrics", "tips"} for one day."""
     m = {}
     parts = {}
@@ -125,7 +125,7 @@ def analyse(totals, fox, prices, usage):
                 "level": "warn",
                 "title": f"{pricey['kwh'].sum():.1f} kWh bought above {EXPENSIVE_CENTS}c",
                 "text": (f"Between {clock(first)} and {clock(last)} you paid an average of "
-                         f"{100 * pricey['cost'].sum() / pricey['kwh'].sum():.0f}c/kWh.{when} "
+                         f"{pricey['cost'].sum() / pricey['kwh'].sum():.0f}c/kWh.{when} "
                          "Moving big loads like the dishwasher, washing, pool pump or EV charging into "
                          "the sunny middle of the day would cut this."),
             })
@@ -152,6 +152,36 @@ def analyse(totals, fox, prices, usage):
                      "solar was probably exported instead. That's fine if feed-in prices were good; "
                      "otherwise check no 'export priority' or timed schedule is on in the Fox ESS app."),
         })
+
+    # EV charging (estimated from the house load)
+    if ev and ev.get("kwh", 0) >= 2:
+        own = (ev.get("solar") or 0) + (ev.get("battery") or 0)
+        share_own = own / ev["kwh"]
+        pricey = [s for s in ev["sessions"] if s["grid"] >= 1 and s["avgBuy"] is not None and ev.get("cheapestPrice") is not None
+                  and s["avgBuy"] - ev["cheapestPrice"] >= 10]
+        if pricey:
+            s0 = max(pricey, key=lambda s: s["grid"])
+            cost = f" for about ${s0['gridCost']:.2f}" if s0.get("gridCost") is not None else ""
+            tips.append({
+                "level": "warn",
+                "title": f"Car charged {s0['start']}–{s0['end']} at about {s0['avgBuy']:.0f}c",
+                "text": (f"It took {s0['grid']:.1f} kWh from the grid{cost}. Prices were lowest around "
+                         f"{ev['cheapestTime']} ({ev['cheapestPrice']:.0f}c). Letting Amber's EV smart charging "
+                         "control the Tesla, or setting the car's scheduled charging for that window, would be cheaper."),
+            })
+        if (ev.get("battery") or 0) >= 3:
+            tips.append({
+                "level": "info",
+                "title": f"The home battery put {ev['battery']:.1f} kWh into the car",
+                "text": ("That's energy SmartShift could have sold at the evening peak. If the car charges in the "
+                         "evening, Amber's Preserve Charge override stops the home battery emptying into it."),
+            })
+        if share_own >= 0.7:
+            tips.append({
+                "level": "good",
+                "title": f"The car ran on sunshine: {own:.1f} of {ev['kwh']:.1f} kWh",
+                "text": "Most of today's car charging came from your solar and battery instead of the grid.",
+            })
 
     # 5. Good news worth saying.
     if parts.get("sellTiming", 0) >= 0.75 and m.get("avgSell") is not None:
@@ -203,7 +233,14 @@ def week_summary(days):
             "title": f"Expensive grid buying on {pricey_days} days",
             "text": "Look at the price chart for those days: shifting even one big load to midday adds up.",
         })
-    return {"avg": avg, "days": len(scored), "saved": saved,
+    evs = [d.get("ev") for d in scored if d.get("ev") and d["ev"].get("kwh")]
+    ev_week = None
+    if evs:
+        kwh_ = sum(e["kwh"] for e in evs)
+        own_ = sum((e.get("solar") or 0) + (e.get("battery") or 0) for e in evs)
+        cost_ = sum(e.get("gridCost") or 0 for e in evs)
+        ev_week = {"kwh": round(kwh_, 1), "own": round(own_, 1), "cost": round(cost_, 2), "days": len(evs)}
+    return {"avg": avg, "days": len(scored), "saved": saved, "ev": ev_week,
             "best": {"date": best["date"], "score": float(best["analysis"]["score"])},
             "worst": {"date": worst["date"], "score": float(worst["analysis"]["score"])},
             "tips": tips}

@@ -9,7 +9,7 @@
   color-scheme: light;
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-  --s-house: #257de0; --s-solar: #f47230; --s-battery: #00b894; --s-sell: #008a17;
+  --s-house: #257de0; --s-solar: #f47230; --s-battery: #00b894; --s-sell: #008a17; --s-ev: #7b5cff;
   --s-sun: #f2a600; --credit: #257de0; --cost: #ec4647; --good-text: #006c10; --bad-text: #c42b2c;
   --house-wall: #eef2f7; --house-roof: #5b6470; --panel: #1f3b63; --panel-line: #4f79b5;
   --good-wash: #e8f5ea; --bad-wash: #fdecec;
@@ -19,7 +19,7 @@
     color-scheme: dark;
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-    --s-house: #338ced; --s-solar: #e76624; --s-battery: #00a888; --s-sell: #0aac23;
+    --s-house: #338ced; --s-solar: #e76624; --s-battery: #00a888; --s-sell: #0aac23; --s-ev: #9d87ff;
     --s-sun: #d28e05; --credit: #338ced; --cost: #eb6263; --good-text: #53c556; --bad-text: #f07a7b;
     --house-wall: #2a2f36; --house-roof: #8a93a0; --panel: #284c80; --panel-line: #6f9be0;
     --good-wash: #13261a; --bad-wash: #2c1515;
@@ -29,7 +29,7 @@
   color-scheme: dark;
   --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
   --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-  --s-house: #338ced; --s-solar: #e76624; --s-battery: #00a888; --s-sell: #0aac23;
+  --s-house: #338ced; --s-solar: #e76624; --s-battery: #00a888; --s-sell: #0aac23; --s-ev: #9d87ff;
   --s-sun: #d28e05; --credit: #338ced; --cost: #eb6263; --good-text: #53c556; --bad-text: #f07a7b;
   --house-wall: #2a2f36; --house-roof: #8a93a0; --panel: #284c80; --panel-line: #6f9be0;
   --good-wash: #13261a; --bad-wash: #2c1515;
@@ -166,7 +166,7 @@ th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
     <div class="days" id="dayButtons" role="group" aria-label="Choose a day"></div>
 
     <div class="card flow">
-      <svg viewBox="0 0 720 420" role="img" aria-labelledby="flowTitle">
+      <svg viewBox="0 0 720 500" role="img" aria-labelledby="flowTitle">
         <title id="flowTitle">Where your energy went</title>
         <!-- flows (drawn first, under the pictures) -->
         <path id="fSolar" class="line" d="M118 118 C 190 110, 250 120, 300 168" stroke="var(--s-sun)"/>
@@ -203,7 +203,7 @@ th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
           <rect x="404" y="222" width="44" height="40" rx="3" fill="var(--s-house)" opacity="0.35"/>
         </g>
         <text class="lbl" x="366" y="284" text-anchor="middle" id="tHouse">–</text>
-        <text class="cap" x="366" y="214" text-anchor="middle">house used</text>
+        <text class="cap" x="366" y="214" text-anchor="middle">home used</text>
 
         <!-- battery -->
         <g transform="translate(96 250)">
@@ -215,6 +215,18 @@ th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
         <text class="cap" x="136" y="410" text-anchor="middle" id="tBatCap">battery</text>
         <text class="cap" x="220" y="292" text-anchor="middle" id="tBatIn"></text>
         <text class="cap" x="220" y="358" text-anchor="middle" id="tBatOut"></text>
+
+        <!-- car on the driveway -->
+        <path id="fEv" class="line" d="M366 362 L 366 404" stroke="var(--s-ev)"/>
+        <g id="car" transform="translate(296 404)">
+          <path d="M8 44 C 8 30, 18 26, 34 24 L 52 8 C 56 4, 62 2, 70 2 L 100 2 C 108 2, 114 6, 118 12 L 128 24 C 136 26, 142 32, 142 40 L 142 46 C 142 50, 140 52, 136 52 L 12 52 C 9 52, 8 50, 8 46 Z" fill="var(--s-ev)"/>
+          <path d="M42 24 L 58 10 C 60 8, 63 7, 66 7 L 78 7 L 78 24 Z M84 7 L 98 7 C 104 7, 108 10, 111 14 L 118 24 L 84 24 Z" fill="var(--surface)" opacity="0.85"/>
+          <circle cx="38" cy="52" r="12" fill="var(--ink)"/><circle cx="38" cy="52" r="5" fill="var(--axis)"/>
+          <circle cx="114" cy="52" r="12" fill="var(--ink)"/><circle cx="114" cy="52" r="5" fill="var(--axis)"/>
+        </g>
+        <text class="lbl" x="456" y="440" id="tEv">–</text>
+        <text class="cap" x="456" y="466" id="tEvCap">car charged</text>
+        <text class="cap" x="456" y="490" id="tEvSub"></text>
 
         <!-- grid pylon -->
         <g transform="translate(650 150)" stroke="var(--ink-2)" stroke-width="4" fill="none" stroke-linejoin="round">
@@ -341,6 +353,7 @@ if (scored) {
     tile("Avg sell price", c(m.avgSell), m.daySellMean != null ? "day average " + c(m.daySellMean) + ", best " + c(m.daySellMax) : ""),
     tile("Avg buy price", c(m.avgBuy), m.dayBuyMean != null ? "day average " + c(m.dayBuyMean) + ", lowest " + c(m.dayBuyMin) : ""),
     tile("Saved", m.saved == null ? "–" : money(m.saved), m.baselineBill != null ? "vs " + money(m.baselineBill) + " with no solar or battery" : ""),
+    ...(scored.ev && scored.ev.kwh ? [tile("Car charging", fmt(scored.ev.kwh, " kWh"), `${Math.round(100 * ((scored.ev.solar || 0) + (scored.ev.battery || 0)) / scored.ev.kwh)}% from sun & battery${scored.ev.gridCost != null ? " · grid cost " + money(scored.ev.gridCost) : ""}`)] : []),
   );
   const order = { warn: 0, info: 1, good: 2 };
   const allTips = [...(DATA.week ? DATA.week.tips : []), ...a.tips].sort((x, y) => order[x.level] - order[y.level]);
@@ -353,7 +366,7 @@ if (scored) {
     card.append(ic, body); $("tips").append(card);
   }
   const w = DATA.week;
-  if (w) $("weekLine").textContent = `Last ${w.days} days: average score ${w.avg.toFixed(1)} · best ${dayName(w.best.date)} (${w.best.score.toFixed(1)}) · lowest ${dayName(w.worst.date)} (${w.worst.score.toFixed(1)}) · saved ${money(w.saved)} in total`;
+  if (w) $("weekLine").textContent = `Last ${w.days} days: average score ${w.avg.toFixed(1)} · best ${dayName(w.best.date)} (${w.best.score.toFixed(1)}) · lowest ${dayName(w.worst.date)} (${w.worst.score.toFixed(1)}) · saved ${money(w.saved)} in total${w.ev ? ` · car charged ${w.ev.kwh.toFixed(1)} kWh (${Math.round(100 * w.ev.own / w.ev.kwh)}% from sun & battery, ${money(w.ev.cost)} from the grid)` : ""}`;
 } else {
   $("scoreDay").textContent = "No score yet: waiting for Amber's usage data";
 }
@@ -373,6 +386,9 @@ const ICONS = {
     <ellipse cx="40" cy="66" rx="22" ry="7" fill="var(--s-sun)"/><rect x="18" y="52" width="44" height="14" fill="var(--s-sun)"/>
     <ellipse cx="40" cy="52" rx="22" ry="7" fill="#f8c94a"/><ellipse cx="40" cy="44" rx="22" ry="7" fill="var(--s-sun)"/>
     <ellipse cx="40" cy="41" rx="22" ry="7" fill="#f8c94a"/></svg>`,
+  car: `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 52 C 8 44, 13 41, 21 40 L 30 30 C 32 28, 35 27, 39 27 L 52 27 C 56 27, 59 29, 61 32 L 66 40 C 71 41, 74 45, 74 50 L 74 54 C 74 56, 73 57, 71 57 L 10 57 C 9 57, 8 56, 8 54 Z" fill="var(--s-ev)"/>
+    <circle cx="24" cy="58" r="7" fill="var(--ink)"/><circle cx="58" cy="58" r="7" fill="var(--ink)"/>
+    <path d="M44 4 L 34 20 L 42 20 L 38 32 L 50 15 L 42 15 Z" fill="var(--s-sun)"/></svg>`,
   flyingOut: `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 40 C 2 30, 4 18, 16 22 C 14 30, 18 34, 24 36 Z" fill="var(--cost)" opacity="0.55"/>
     <path d="M68 40 C 78 30, 76 18, 64 22 C 66 30, 62 34, 56 36 Z" fill="var(--cost)" opacity="0.55"/>
     <rect x="20" y="32" width="40" height="24" rx="3" fill="var(--cost)"/><circle cx="40" cy="44" r="7" fill="var(--surface)"/>
@@ -397,7 +413,13 @@ function drawPicture() {
   const d = days.find((x) => x.date === selected), t = d.totals;
   const max = Math.max(t.solar || 0, t.house || 0, t.soldKwh || 0, 1);
   $("tSolar").textContent = fmt(t.solar, " kWh");
-  $("tHouse").textContent = fmt(t.house, " kWh");
+  const evk = t.ev || 0;
+  $("tHouse").textContent = fmt(t.house != null ? Math.max(0, t.house - evk) : null, " kWh");
+  $("tEv").textContent = evk ? fmt(evk, " kWh") : "No charging";
+  const ev = d.ev;
+  $("tEvCap").textContent = evk ? "car charged" : "car";
+  $("tEvSub").textContent = evk && ev ? `${Math.round(100 * ((ev.solar || 0) + (ev.battery || 0)) / ev.kwh)}% sun & battery` : "";
+  $("car").style.opacity = evk ? 1 : 0.35;
   $("tSell").textContent = fmt(t.soldKwh, " kWh");
   $("tBuy").textContent = fmt(t.boughtKwh, " kWh");
   $("tBat").textContent = t.socMin != null ? t.socMin + "–" + t.socMax + "%" : "–";
@@ -405,7 +427,7 @@ function drawPicture() {
   $("tBatIn").textContent = t.charged != null ? "in " + t.charged.toFixed(1) : "";
   $("tBatOut").textContent = t.discharged != null ? "out " + t.discharged.toFixed(1) : "";
   setFlow("fSolar", t.solar, max); setFlow("fSell", t.soldKwh, max); setFlow("fBuy", t.boughtKwh, max);
-  setFlow("fBatIn", t.charged, max); setFlow("fBatOut", t.discharged, max);
+  setFlow("fBatIn", t.charged, max); setFlow("fBatOut", t.discharged, max); setFlow("fEv", evk, max);
   const soc = d.power && d.power.soc ? d.power.soc.filter((v) => v != null) : [];
   const level = soc.length ? soc[soc.length - 1] : (t.socMax ?? 0);
   const h = 114 * level / 100;
@@ -429,6 +451,9 @@ function drawPicture() {
       m.baselineBill != null ? "would have cost " + money(m.baselineBill) : ""),
     mcard("gain", "coinsIn", "Earned from selling", money(t.soldEarn), t.soldKwh != null ? fmt(t.soldKwh, " kWh sold") : ""),
     mcard("loss", "flyingOut", "Paid for grid power", money(t.boughtCost), t.boughtKwh != null ? fmt(t.boughtKwh, " kWh bought") : ""),
+    ...(d.ev && d.ev.kwh ? [mcard(d.ev.grid > ((d.ev.solar || 0) + (d.ev.battery || 0)) ? "loss" : "gain", "car", "Car charging from the grid",
+      d.ev.gridCost != null ? money(d.ev.gridCost) : fmt(d.ev.grid, " kWh"),
+      `${fmt(d.ev.kwh, " kWh")} charged · ${fmt((d.ev.solar || 0) + (d.ev.battery || 0), " kWh")} free from sun & battery`)] : []),
   );
   for (const b of $("dayButtons").children) b.setAttribute("aria-pressed", b.dataset.date === selected);
 }
@@ -483,7 +508,8 @@ function drawWeekCharts() {
     make("energy", "energyChart", { type: "bar",
       data: { labels, datasets: [
         { label: "Solar", data: full.map((d) => d.totals.solar ?? null), backgroundColor: css("--s-solar"), borderRadius: 4, maxBarThickness: 22 },
-        { label: "House", data: full.map((d) => d.totals.house ?? null), backgroundColor: css("--s-house"), borderRadius: 4, maxBarThickness: 22 },
+        { label: "Home", data: full.map((d) => d.totals.house != null ? Math.max(0, d.totals.house - (d.totals.ev || 0)) : null), backgroundColor: css("--s-house"), borderRadius: 4, maxBarThickness: 22 },
+        { label: "Car", data: full.map((d) => d.totals.ev ?? 0), backgroundColor: css("--s-ev"), borderRadius: 4, maxBarThickness: 22 },
       ] },
       options: base({ plugins: withTip((c) => c.dataset.label + ": " + fmt(c.raw, " kWh")) }) });
   }
@@ -494,7 +520,7 @@ function drawDayCharts() {
   const d = days.find((x) => x.date === selected), p = d.power, pr = d.prices;
   make("power", "powerChart", { type: "line",
     data: { labels: p ? p.t : [], datasets: p ? [line("Solar", p.solar, css("--s-solar")), line("House", p.house, css("--s-house")),
-      line("Battery", p.battery, css("--s-battery"))] : [] },
+      line("Battery", p.battery, css("--s-battery")), ...(p.ev && p.ev.some((v) => v) ? [line("Car", p.ev, css("--s-ev"), {borderDash: [6, 4]})] : [])] : [] },
     options: base({ plugins: withTip((c) => c.dataset.label + ": " + (c.raw == null ? "–" : c.raw.toFixed(2) + " kW")) }) });
   make("soc", "socChart", { type: "line",
     data: { labels: p ? p.t : [], datasets: p && p.soc ? [line("Charge level", p.soc, css("--s-battery"))] : [] },
@@ -509,14 +535,14 @@ function drawCharts() { drawWeekCharts(); drawDayCharts(); }
 
 // ---------------------------------------------------------------- table
 (function table() {
-  const head = ["Day", "Score", "Solar kWh", "House kWh", "Bought kWh", "Sold kWh", "Bought $", "Earned $", "Net bill", "Battery %"];
+  const head = ["Day", "Score", "Solar kWh", "House kWh", "Bought kWh", "Sold kWh", "Car kWh", "Bought $", "Earned $", "Net bill", "Battery %"];
   const tr = el("tr"); for (const h of head) tr.append(el("th", null, h));
   const thead = el("thead"); thead.append(tr);
   const tbody = el("tbody");
   for (const d of [...days].reverse()) {
     const t = d.totals, row = el("tr");
     for (const c of [d.date === DATA.today ? "Today so far" : dayName(d.date), d.analysis?.score != null ? d.analysis.score.toFixed(1) : "–",
-      fmt(t.solar), fmt(t.house), fmt(t.boughtKwh), fmt(t.soldKwh), money(t.boughtCost), money(t.soldEarn), money(t.net),
+      fmt(t.solar), fmt(t.house), fmt(t.boughtKwh), fmt(t.soldKwh), t.ev ? fmt(t.ev) : "–", money(t.boughtCost), money(t.soldEarn), money(t.net),
       t.socMin != null ? t.socMin + "–" + t.socMax : "–"]) row.append(el("td", null, c));
     tbody.append(row);
   }

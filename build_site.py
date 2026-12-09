@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from analysis import analyse, week_summary
+from ev import detect_ev
 from energy_report import (TZ, amber_get, get_fox_day, kwh, load_settings)
 
 DAYS = 7
@@ -72,6 +73,12 @@ def day_record(day, fox, prices, usage):
             "battery": battery,
             "soc": col("SoC"),
         }
+    ev_kw, ev_sum = detect_ev(fox, prices)
+    if ev_sum is not None:
+        t["ev"] = ev_sum["kwh"]
+        rec["ev"] = ev_sum
+        if rec["power"] is not None:
+            rec["power"]["ev"] = [num(v) for v in ev_kw]
 
     if not usage.empty:
         bought = usage[usage["channelType"] != "feedIn"]
@@ -90,7 +97,7 @@ def day_record(day, fox, prices, usage):
             "buy": [num(v, 1) for v in buy["perKwh"]],
             "sell": [num(-v, 1) for v in sell["perKwh"]][:len(buy)],
         }
-    rec["analysis"] = analyse(t, fox, prices, usage)
+    rec["analysis"] = analyse(t, fox, prices, usage, rec.get("ev"))
     return rec
 
 
