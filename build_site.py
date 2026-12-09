@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from analysis import analyse, week_summary
 from energy_report import (TZ, amber_get, get_fox_day, kwh, load_settings)
 
 DAYS = 7
@@ -89,6 +90,7 @@ def day_record(day, fox, prices, usage):
             "buy": [num(v, 1) for v in buy["perKwh"]],
             "sell": [num(-v, 1) for v in sell["perKwh"]][:len(buy)],
         }
+    rec["analysis"] = analyse(t, fox, prices, usage)
     return rec
 
 
@@ -117,6 +119,7 @@ def main():
         "updated": datetime.now(TZ).strftime("%a %d %b %Y, %I:%M %p").replace(" 0", " "),
         "today": today.isoformat(),
         "days": records,
+        "week": week_summary([d for d in records if d["date"] != today.isoformat()]),
     }
     template = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")
     payload = json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")

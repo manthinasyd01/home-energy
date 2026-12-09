@@ -61,6 +61,26 @@ th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--gr
 th:first-child, td:first-child { text-align: left; }
 th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
 .empty { color: var(--ink-2); padding: 40px 0; text-align: center; }
+.score { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 24px; padding: 20px; align-items: center; }
+@media (max-width: 640px) { .score { grid-template-columns: 1fr; gap: 16px; } }
+.score .big { font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.score .big small { font-size: 22px; font-weight: 500; color: var(--ink-2); }
+.score .rating { font-size: 16px; font-weight: 600; margin-top: 6px; }
+.meters { display: grid; gap: 10px; }
+.meter { display: grid; grid-template-columns: 120px 1fr 36px; align-items: center; gap: 10px; font-size: 13px; }
+.meter .bar { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+.meter .bar span { display: block; height: 100%; border-radius: 4px; background: var(--s-house); }
+.meter .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.tips { display: grid; gap: 10px; }
+.tip { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 14px 16px; }
+.tip .icon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+.tip.good .icon { background: var(--s-sell); }
+.tip.warn .icon { background: #f18a59; color: #0b0b0b; }
+.tip.info .icon { background: var(--s-house); }
+.tip h4 { margin: 0 0 2px; font-size: 14px; }
+.tip p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.weekline { margin-top: 12px; }
+.tiles.small .value { font-size: 22px; }
 </style>
 </head>
 <body>
@@ -70,6 +90,23 @@ th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
     <span class="muted" id="updated"></span>
   </header>
 
+  <section class="card score" id="scoreCard" aria-live="polite">
+    <div>
+      <div class="muted" id="scoreDay"></div>
+      <div class="big" id="scoreBig">–</div>
+      <div class="rating" id="scoreRating"></div>
+    </div>
+    <div class="meters" id="meters"></div>
+  </section>
+
+  <h2>How efficient you were</h2>
+  <div class="tiles small" id="effTiles"></div>
+
+  <h2>What to look at</h2>
+  <div class="tips" id="tips"></div>
+  <div class="muted weekline" id="weekLine"></div>
+
+  <h2>The day in numbers</h2>
   <section>
     <div class="muted" id="tilesDay" style="margin-bottom:8px"></div>
     <div class="tiles" id="tiles"></div>
@@ -77,6 +114,11 @@ th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
 
   <h2>Last 7 days</h2>
   <div class="grid2">
+    <div class="card">
+      <h3>Score per day</h3>
+      <div class="muted">Out of 10</div>
+      <div class="chart"><canvas id="scoreChart" aria-label="Score per day"></canvas></div>
+    </div>
     <div class="card">
       <h3>Net bill per day</h3>
       <div class="muted">Below zero means Amber paid you</div>
@@ -160,6 +202,54 @@ if (latest) {
   );
 }
 
+// ---- score, efficiency, tips
+const PART_LABELS = { bill: "Bill savings", selfSufficiency: "Self-sufficiency", sellTiming: "Sell timing", buyTiming: "Buy timing" };
+const scored = [...full].reverse().find((d) => d.analysis && d.analysis.score != null);
+if (scored) {
+  const a = scored.analysis, m = a.metrics;
+  $("scoreDay").textContent = "Score for " + dayName(scored.date, true);
+  $("scoreBig").innerHTML = "";
+  $("scoreBig").append(document.createTextNode(a.score.toFixed(1)));
+  const sm = document.createElement("small"); sm.textContent = " / 10"; $("scoreBig").append(sm);
+  $("scoreRating").textContent = a.rating;
+  for (const [k, label] of Object.entries(PART_LABELS)) {
+    if (a.parts[k] == null) continue;
+    const row = document.createElement("div"); row.className = "meter";
+    const l = document.createElement("span"); l.textContent = label;
+    const bar = document.createElement("div"); bar.className = "bar";
+    const fill = document.createElement("span"); fill.style.width = (a.parts[k] * 10) + "%"; bar.append(fill);
+    const v = document.createElement("span"); v.className = "val"; v.textContent = a.parts[k].toFixed(1);
+    row.append(l, bar, v); $("meters").append(row);
+  }
+  const pct = (v) => v == null ? "–" : v + "%";
+  const c = (v) => v == null ? "–" : v.toFixed(0) + "c";
+  $("effTiles").append(
+    tile("Self-sufficiency", pct(m.selfSufficiency), "of the house's power came from solar or battery"),
+    tile("Solar self-use", pct(m.solarSelfUse), "of solar used at home or stored (estimate)"),
+    tile("Avg sell price", c(m.avgSell), m.daySellMean != null ? "day average " + c(m.daySellMean) + ", best " + c(m.daySellMax) : ""),
+    tile("Avg buy price", c(m.avgBuy), m.dayBuyMean != null ? "day average " + c(m.dayBuyMean) + ", lowest " + c(m.dayBuyMin) : ""),
+    tile("Saved", m.saved == null ? "–" : money(m.saved), m.baselineBill != null ? "vs " + money(m.baselineBill) + " with no solar or battery" : ""),
+  );
+  const allTips = [...(DATA.week ? DATA.week.tips : []), ...a.tips];
+  const order = { warn: 0, info: 1, good: 2 };
+  allTips.sort((x, y) => order[x.level] - order[y.level]);
+  const ICON = { good: "✓", warn: "!", info: "i" };
+  const LABEL = { good: "Going well", warn: "Worth a look", info: "Note" };
+  if (!allTips.length) { const p = document.createElement("div"); p.className = "muted"; p.textContent = "Nothing stood out. Nice."; $("tips").append(p); }
+  for (const t of allTips) {
+    const el = document.createElement("div"); el.className = "card tip " + t.level;
+    const ic = document.createElement("div"); ic.className = "icon"; ic.textContent = ICON[t.level]; ic.setAttribute("aria-label", LABEL[t.level]);
+    const body = document.createElement("div");
+    const h = document.createElement("h4"); h.textContent = t.title;
+    const p = document.createElement("p"); p.textContent = t.text;
+    body.append(h, p); el.append(ic, body); $("tips").append(el);
+  }
+  const w = DATA.week;
+  if (w) $("weekLine").textContent = `Last ${w.days} days: average score ${w.avg.toFixed(1)} · best ${dayName(w.best.date)} (${w.best.score.toFixed(1)}) · lowest ${dayName(w.worst.date)} (${w.worst.score.toFixed(1)}) · saved ${money(w.saved)} in total`;
+} else {
+  $("scoreDay").textContent = "No score yet: waiting for Amber's usage data";
+}
+
 // ---- charts
 const charts = {};
 function base(extra = {}) {
@@ -184,6 +274,17 @@ const line = (label, data, color, extra = {}) => ({ label, data, borderColor: co
 function drawWeek() {
   const labels = full.map((d) => dayName(d.date));
   const nets = full.map((d) => d.totals.net ?? null);
+  charts.score?.destroy();
+  charts.score = new Chart($("scoreChart"), {
+    type: "bar",
+    data: { labels, datasets: [{ label: "Score", data: full.map((d) => d.analysis?.score ?? null),
+      backgroundColor: css("--s-house"), borderRadius: 4, borderSkipped: false, maxBarThickness: 36 }] },
+    options: base({
+      plugins: { ...base().plugins, legend: { display: false },
+        tooltip: { ...base().plugins.tooltip, callbacks: { label: (c) => c.raw == null ? "No score yet" : "Score " + c.raw.toFixed(1) + " / 10" } } },
+      scales: { ...base().scales, y: { ...base().scales.y, min: 0, max: 10 } },
+    }),
+  });
   charts.bill?.destroy();
   charts.bill = new Chart($("billChart"), {
     type: "bar",
@@ -262,7 +363,7 @@ for (const d of days) {
 
 // ---- table
 (function table() {
-  const head = ["Day", "Solar kWh", "House kWh", "Bought kWh", "Sold kWh", "Bought $", "Earned $", "Net bill", "Battery %"];
+  const head = ["Day", "Score", "Solar kWh", "House kWh", "Bought kWh", "Sold kWh", "Bought $", "Earned $", "Net bill", "Battery %"];
   const tr = document.createElement("tr");
   for (const h of head) { const th = document.createElement("th"); th.textContent = h; tr.append(th); }
   const thead = document.createElement("thead"); thead.append(tr);
@@ -270,7 +371,7 @@ for (const d of days) {
   for (const d of [...days].reverse()) {
     const t = d.totals;
     const row = document.createElement("tr");
-    const cells = [d.date === DATA.today ? "Today so far" : dayName(d.date), fmt(t.solar), fmt(t.house), fmt(t.boughtKwh), fmt(t.soldKwh),
+    const cells = [d.date === DATA.today ? "Today so far" : dayName(d.date), d.analysis?.score != null ? d.analysis.score.toFixed(1) : "–", fmt(t.solar), fmt(t.house), fmt(t.boughtKwh), fmt(t.soldKwh),
       money(t.boughtCost), money(t.soldEarn), money(t.net), t.socMin != null ? t.socMin + "–" + t.socMax : "–"];
     for (const c of cells) { const td = document.createElement("td"); td.textContent = c; row.append(td); }
     tbody.append(row);
