@@ -5,6 +5,7 @@ on:
     # Every 8 hours (GitHub uses UTC): about 1 am, 9 am and 5 pm Sydney summer time.
     - cron: "7 6,14,22 * * *"
   workflow_dispatch: # lets you run it any time from the Actions tab
+  push:
 
 permissions:
   contents: read
