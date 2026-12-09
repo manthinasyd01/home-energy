@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kids Quiz House</title>
+<meta name="description" content="A read-aloud learning quiz that mixes cartoon trivia with spelling and maths, and earns stars to build a dream house.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz House">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#bfe6ff">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
+<style>
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:500;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+</style>
+<style>
+/* VOICE occasion: a child's game, bright and warm, never noisy
+   IDEA a toy-box quiz card that earns stickers for a dolls' house
+   PICTURE the big question card (play) and the house (my house)
+   COLOUR sky ground, white card, berry pink lead, sunshine yellow stars, mint for right, coral for try-again
+   TYPE Fredoka display + Nunito text
+   LAYOUT one screen: top bar (stars, levels), the card, bottom tabs; phone stacks the same */
+:root{color-scheme:light;--sky:#bfe6ff;--sky2:#9fd6fb;--card:#ffffff;--ink:#1d2340;--ink2:#5a6185;--berry:#e0457b;--berry2:#c12f64;--sun:#ffc531;--mint:#2bb673;--mintw:#e3f7ec;--coral:#ff7a59;--coralw:#ffeee8;--line:#dfe6f3;--show:#7b5cff;--spell:#ff8a1f;--math:#1fa6e0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 20% 0%,var(--sky2),var(--sky) 60%);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+.app{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px max(4vw,16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font:700 24px Fredoka,Nunito,sans-serif;letter-spacing:-.01em;margin-right:auto;color:#1d2340}
+.stars{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 14px 6px 8px;font:700 20px Fredoka,sans-serif;box-shadow:0 2px 0 rgba(29,35,64,.12)}
+.star{width:26px;height:26px}
+.lv{display:flex;gap:6px}
+.lv span{background:var(--card);border-radius:999px;padding:5px 10px;font:600 13px Fredoka,sans-serif;box-shadow:0 2px 0 rgba(29,35,64,.12)}
+.lv i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+main{flex:1}
+.card{background:var(--card);border-radius:28px;padding:22px clamp(16px,4vw,30px) 24px;box-shadow:0 6px 0 rgba(29,35,64,.14),0 18px 40px rgba(29,35,64,.12);position:relative;overflow:hidden}
+.badge{display:inline-flex;align-items:center;gap:8px;color:#fff;border-radius:999px;padding:6px 14px;font:600 15px Fredoka,sans-serif}
+.qrow{display:flex;align-items:flex-start;gap:12px;margin:14px 0 6px}
+.q{font:600 clamp(24px,5.2vw,34px)/1.2 Fredoka,sans-serif;flex:1}
+.say{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#eef2ff;display:grid;place-items:center}
+.say svg{width:26px;height:26px}
+.clue{font-size:72px;line-height:1;text-align:center;margin:6px 0 2px}
+.sentence{text-align:center;color:var(--ink2);margin:0 0 8px}
+.think{height:10px;border-radius:5px;background:#eef1f8;overflow:hidden;margin:10px 0 16px}
+.think b{display:block;height:100%;width:0;background:var(--sun);border-radius:5px}
+.thinklbl{font:600 14px Fredoka,sans-serif;color:var(--ink2);margin-top:-10px;margin-bottom:10px;min-height:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+.opt{border:3px solid var(--line);background:#fff;border-radius:20px;padding:16px 14px;font:600 21px Fredoka,sans-serif;min-height:66px;text-align:left;transition:transform .08s}
+.opt:active{transform:scale(.97)}
+.opt:disabled{cursor:default}
+.locked .opt,.locked .tile,.locked .key{opacity:.45}
+.opt.wrong{border-color:var(--coral);background:var(--coralw);opacity:.55;text-decoration:line-through}
+.opt.right{border-color:var(--mint);background:var(--mintw)}
+.slots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.slot{width:52px;height:60px;border-radius:14px;border:3px dashed var(--line);display:grid;place-items:center;font:700 30px Fredoka,sans-serif;background:#fff}
+.slot.filled{border-style:solid;border-color:var(--spell)}
+.slot.ok{border-color:var(--mint);background:var(--mintw)}
+.slot.bad{border-color:var(--coral);background:var(--coralw)}
+.tiles{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.tile{width:56px;height:60px;border:0;border-radius:14px;background:var(--spell);color:#fff;font:700 30px Fredoka,sans-serif;box-shadow:0 4px 0 #c96200}
+.tile.used{visibility:hidden}
+.answer{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:12px}
+.answer output{min-width:120px;height:66px;border:3px solid var(--math);border-radius:18px;display:grid;place-items:center;font:700 38px Fredoka,sans-serif}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:420px;margin:0 auto}
+.key{height:56px;border:0;border-radius:14px;background:#e6f4fc;font:700 26px Fredoka,sans-serif;box-shadow:0 3px 0 #b9dcef}
+.key.wide{grid-column:span 2}
+.go{display:block;margin:16px auto 0;border:0;border-radius:999px;background:var(--berry);color:#fff;font:700 22px Fredoka,sans-serif;padding:14px 34px;box-shadow:0 5px 0 var(--berry2)}
+.go:disabled{opacity:.4}
+.explain{margin-top:16px;border-radius:20px;background:var(--coralw);padding:14px 16px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.explain .owl{font-size:36px;line-height:1}
+.explain h3{margin:0 0 4px;font:600 19px Fredoka,sans-serif}
+.explain p{margin:0}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--math)}
+.dots i.b{background:var(--berry)}
+.dots i.x{background:#d9dce6}
+.yay{margin-top:16px;border-radius:20px;background:var(--mintw);padding:14px 16px;font:600 22px Fredoka,sans-serif;color:#137a48;text-align:center}
+.slow{position:absolute;inset:0;background:rgba(255,255,255,.96);display:grid;place-items:center;text-align:center;padding:24px;z-index:3}
+.slow .big{font:700 90px Fredoka,sans-serif;color:var(--berry)}
+.slow h2{font:700 28px Fredoka,sans-serif;margin:6px 0}
+.start{text-align:center;padding:26px 10px}
+.start h1{font:700 clamp(30px,7vw,46px)/1.1 Fredoka,sans-serif;margin:8px 0}
+.start p{color:var(--ink2);max-width:30em;margin:0 auto}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tabs button{border:0;border-radius:18px;background:rgba(255,255,255,.7);padding:10px 6px;font:600 16px Fredoka,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 3px 0 rgba(29,35,64,.14);color:var(--berry2)}
+.house svg{display:block;width:100%;height:auto}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:14px}
+.item{border:3px solid var(--line);border-radius:18px;background:#fff;padding:10px 6px;text-align:center}
+.item .e{font-size:36px;line-height:1.1}
+.item .n{font:600 14px Fredoka,sans-serif}
+.item .p{font:700 15px Fredoka,sans-serif;color:#b07d00}
+.item.own{border-color:var(--mint);background:var(--mintw)}
+.item:disabled{opacity:.45}
+.sw{display:inline-block;width:18px;height:18px;border-radius:6px;vertical-align:-3px;border:2px solid rgba(0,0,0,.15)}
+h2.sec{font:700 22px Fredoka,sans-serif;margin:18px 0 4px}
+.muted{color:var(--ink2);font-size:15px}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.form input,.form select,.form textarea{font:16px Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.btn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:800}
+.btn.primary{background:var(--berry);border-color:var(--berry);color:#fff}
+.list{display:grid;gap:8px;margin-top:8px}
+.list div{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.note{font-size:14px;color:var(--ink2);margin-top:12px}
+.pop{position:absolute;right:24px;top:18px;font:700 26px Fredoka,sans-serif;color:#b07d00;animation:pop 1s ease-out forwards;pointer-events:none}
+@keyframes pop{from{transform:translateY(10px);opacity:0}30%{opacity:1}to{transform:translateY(-30px);opacity:0}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s 2}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+html{padding-top:env(safe-area-inset-top,0px)}
+.pipbtn{flex:none;height:52px;border:0;border-radius:999px;background:#fff4d1;display:flex;align-items:center;gap:6px;padding:0 14px 0 8px;font:600 17px Fredoka,sans-serif;box-shadow:0 3px 0 #f0d58a}
+.pipbtn .uni{width:36px;height:36px}
+.piphead .o .uni{width:48px;height:48px;display:block}
+.explain .owl .uni{width:44px;height:44px;display:block}
+button.slot{padding:0;cursor:pointer;color:var(--ink)}
+.spellctl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.spellctl .btn{font:600 17px Fredoka,sans-serif;padding:10px 18px;border-radius:999px}
+.spellctl .go{margin:0}
+.pip{position:fixed;inset:0;margin:0 auto;max-width:760px;background:#fffdf6;z-index:20;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.piphead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.piphead .o{font-size:40px;line-height:1}
+.piphead h3{margin:0;font:700 22px Fredoka,sans-serif;flex:1}
+.piphead button{width:44px;height:44px;border-radius:50%;border:0;background:#f1ecdf;font:700 22px Fredoka,sans-serif}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;font-size:18px;line-height:1.35}
+.msg.owl{align-self:flex-start;background:#fff1c2;border-bottom-left-radius:6px}
+.msg.kid{align-self:flex-end;background:#e6f4fc;border-bottom-right-radius:6px}
+.msg.wait{color:var(--ink2);font-style:italic}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border:2px solid #f0d58a;background:#fff;border-radius:999px;padding:8px 14px;font:600 15px Fredoka,sans-serif}
+.ask{display:flex;gap:8px;align-items:center}
+.ask input{flex:1;font:17px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:16px}
+.mic{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--berry);color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 var(--berry2)}
+.mic svg{width:30px;height:30px}
+.mic.on{background:var(--mint);box-shadow:0 4px 0 #1b8a55;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.send{flex:none;height:52px;border:0;border-radius:16px;background:var(--berry);color:#fff;font:700 17px Fredoka,sans-serif;padding:0 16px}
+.heard{min-height:22px;color:var(--ink2);font-size:15px;margin:0 0 6px}
+</style><style>
+.player{display:flex;align-items:center;gap:8px;background:var(--card);border:0;border-radius:999px;padding:5px 14px 5px 5px;font:600 16px Fredoka,sans-serif;box-shadow:0 2px 0 rgba(29,35,64,.12)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 17px Fredoka,sans-serif;flex:none}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.who button{border:3px solid var(--line);background:#fff;border-radius:22px;padding:16px 10px;display:grid;justify-items:center;gap:6px;font:600 19px Fredoka,sans-serif}
+.who button .av{width:64px;height:64px;font-size:32px}
+.who button small{font:600 14px Nunito,sans-serif;color:var(--ink2)}
+.who .add{border-style:dashed;color:var(--berry2)}
+.ages{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.ages button{width:56px;height:56px;border-radius:16px;border:3px solid var(--line);background:#fff;font:700 24px Fredoka,sans-serif}
+.ages button[aria-pressed=true]{border-color:var(--berry);background:#ffe3ee;color:var(--berry2)}
+.namein{font:600 24px Fredoka,sans-serif;padding:12px 16px;border:3px solid var(--line);border-radius:18px;width:100%;max-width:360px}
+.lbl{font:600 19px Fredoka,sans-serif;margin:18px 0 4px;display:block}
+.resume{margin:14px auto 0;max-width:30em;background:#fff4d1;border-radius:18px;padding:12px 16px;font-weight:700}
+.linkbtn{border:0;background:none;color:var(--ink2);text-decoration:underline;font-size:15px;margin-top:14px}
+.topicgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 12px}
+.topicgrid label{display:flex;align-items:center;gap:8px;font-weight:700}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lvgrid label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.tabs{grid-template-columns:repeat(4,1fr)!important}
+.tabs button{white-space:nowrap;font-size:15px!important;padding:10px 4px!important}
+.goal{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;font:600 16px Fredoka,sans-serif}
+.goal .dots3{display:flex;gap:6px}.goal .dots3 i{width:22px;height:22px;border-radius:50%;background:#e6eaf3;display:grid;place-items:center;font-style:normal;font-size:13px}
+.goal .dots3 i.on{background:var(--sun)}
+.cal{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:6px 0 2px}
+.cal span{width:36px;height:42px;border-radius:10px;background:#eef1f8;display:grid;place-items:center;align-content:center;font-size:13px;line-height:1.1}
+.cal span b{font:600 11px Fredoka,sans-serif;color:var(--ink2)}
+.cal span.p{background:#fff1b8}.cal span.g{background:#ffc531}.cal span.t{outline:2px solid var(--berry)}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.choices button{border:0;border-radius:999px;padding:9px 14px;font:600 15px Fredoka,sans-serif;color:#fff}
+.alt{display:block;margin:12px auto 0;border:3px solid var(--berry);background:#fff;color:var(--berry2);border-radius:999px;font:700 18px Fredoka,sans-serif;padding:10px 22px}
+.rprog{float:right;font:600 14px Fredoka,sans-serif;color:var(--ink2);margin-top:6px}
+.trick{margin-top:10px;border:0;border-radius:999px;background:#7b5cff;color:#fff;font:600 15px Fredoka,sans-serif;padding:8px 14px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.lesson{border:3px solid var(--line);background:#fff;border-radius:18px;padding:12px 10px;text-align:left;display:grid;gap:4px}
+.lesson .e{font-size:34px;line-height:1}.lesson b{font:600 16px/1.2 Fredoka,sans-serif}.lesson small{color:var(--ink2);font-size:13px}
+.lesson.done{border-color:var(--mint);background:var(--mintw)}
+.skills{display:grid;gap:10px;margin-top:8px}.skills h4{margin:0 0 4px;font:600 15px Fredoka,sans-serif}
+.skills .row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;background:#eef1f8;color:var(--ink2)}
+.chip.l{background:#fff1b8;color:#7a5a00}.chip.m{background:#d6f5e3;color:#137a48}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.badge2{border-radius:16px;padding:10px 6px;text-align:center;background:#fff;border:2px solid var(--line)}
+.badge2 .e{font-size:30px}.badge2 small{display:block;font:600 13px/1.2 Fredoka,sans-serif}
+.badge2.off{opacity:.35;filter:grayscale(1)}
+.step{text-align:center;padding:10px 4px}
+.step .pic{font-size:88px;line-height:1.1}
+.step p{font:600 clamp(20px,4.5vw,26px)/1.35 Fredoka,sans-serif;margin:14px auto;max-width:28em}
+.pdots{display:flex;justify-content:center;gap:6px;margin:6px 0}.pdots i{width:10px;height:10px;border-radius:50%;background:#dfe6f3}.pdots i.on{background:var(--berry)}
+.stepnav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.stepnav .go{margin:0}
+.end h1{margin-bottom:4px}.end .big{font:700 46px Fredoka,sans-serif;color:#b07d00}
+.newb{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mystery{display:block;margin:12px auto 0;border:0;background:none;font-size:70px;line-height:1;cursor:pointer;animation:wob 1.2s ease-in-out infinite}
+@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.confetti,.mystery{animation:none}.confetti{display:none}}
+.hstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.hcard{flex:0 0 150px;scroll-snap-align:start;border:3px solid var(--line);background:#fff;border-radius:18px;padding:6px;display:grid;gap:2px;text-align:center}
+.hcard svg{width:100%;height:auto;border-radius:12px;display:block}
+.hcard b{font:600 15px Fredoka,sans-serif}.hcard small{color:var(--ink2);font-size:12px}
+.hcard.on{border-color:var(--berry)}.hcard.locked svg{filter:grayscale(1);opacity:.55}
+.item .have{font:600 12px Fredoka,sans-serif;color:#137a48}
+.house svg{display:block;width:100%;height:auto;border-radius:16px}
+.offline{background:#1d2340;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none}
+@media (max-width:440px){.brand{font-size:21px}}
+.tebig{font-size:84px;line-height:1.15;text-align:center;margin:0 0 10px}
+.opts.te .opt{font-size:32px;text-align:center}
+.optwrap{display:flex;gap:6px}.optwrap .opt{flex:1;overflow-wrap:anywhere}
+@media (max-width:560px){.opts.withhear{grid-template-columns:1fr}}
+.hear{flex:none;width:52px;border:3px solid var(--line);background:#fff4d1;border-radius:16px;font-size:20px}
+.tewords{display:grid;gap:10px;max-width:420px;margin:10px auto 4px}
+.teword{display:grid;grid-template-columns:52px 1fr 30px;align-items:center;gap:10px;text-align:left;border:3px solid var(--line);background:#fff;border-radius:18px;padding:10px 14px}
+.teword .e{font-size:36px;text-align:center}.teword b{font:600 22px Fredoka,sans-serif}.teword small{grid-column:2;color:var(--ink2);font-size:15px;margin-top:-6px}
+.teword span:last-child{grid-row:1/3;grid-column:3;font-size:20px}
+.reclist{display:grid;gap:6px;margin-top:6px}.recrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:#fff}
+.recrow .w{font-weight:800}.recrow .w small{font-weight:600;color:var(--ink2)}.recrow .b{display:flex;gap:6px}.recrow .b button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-weight:800}
+.recrow .b button.rec{background:var(--berry);border-color:var(--berry);color:#fff}.recrow .b button.on{background:#2bb673;border-color:#2bb673}
+details.recg{margin-top:8px}details.recg summary{font:600 17px Fredoka,sans-serif;cursor:pointer}
+.avt{position:relative;border-radius:50%;display:inline-grid;place-items:center;flex:none;line-height:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.avt i{position:absolute;top:-10%;right:-12%;font-style:normal;line-height:1}
+.player .avt{font-size:20px}
+.avbtn{border:0;background:none;display:inline-grid;justify-items:center;gap:4px;cursor:pointer;padding:0}
+.avbtn small{font:600 13px Fredoka,sans-serif;color:var(--ink2)}
+.avgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.avgrid button{width:56px;height:56px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:30px;line-height:1}
+.avgrid button[aria-pressed=true]{border-color:var(--berry);box-shadow:0 0 0 3px #ffd6e0}
+.avgrid.acc button{width:84px;height:74px;display:grid;place-items:center;gap:0;padding:4px}
+.avgrid.acc button small{font:600 12px Fredoka,sans-serif;color:var(--ink2)}
+.avgrid button:disabled{opacity:.4}
+.lvgrid select{font:16px Nunito,sans-serif;padding:8px;border:2px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">Kids Quiz House</div>
+    <span class="offline" id="offline" hidden role="img" aria-label="Playing offline" title="Playing offline"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 18h10a4 4 0 00.6-7.96A6 6 0 006.3 8.6 4.7 4.7 0 007 18z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M4 4l16 16" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <button class="player" id="playerChip" hidden aria-label="Switch player"></button>
+    <div class="stars" id="starsBox" hidden aria-label="Stars"><svg class="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#ffc531" stroke="#e0a100" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="points">0</span></div>
+  </div>
+
+  <main>
+    <section id="v-play"><div class="card" id="card"></div></section>
+    <section id="v-learn" hidden><div class="card" id="learn"></div></section>
+    <section id="v-house" hidden></section>
+    <section id="v-parent" hidden><div class="card" id="parent"></div></section>
+  </main>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button id="t-play" aria-pressed="true">Play</button>
+    <button id="t-learn" aria-pressed="false">Learn</button>
+    <button id="t-house" aria-pressed="false">My house</button>
+    <button id="t-parent" aria-pressed="false">Grown-ups</button>
+  </nav>
+</div>
+
+<script src="questions.js"></script>
+<script src="lessons.js"></script>
+<script src="telugu.js"></script>
+<script>
+{
+// ================================================================== helpers
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const UNI = `<svg class="uni" viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M38 3 L33 21 L43 19 Z" fill="#ffc531" stroke="#e0a100" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M36 9 L41 8 M35 14 L41.5 13" stroke="#e0a100" stroke-width="1.2"/>
+  <circle cx="16" cy="24" r="8" fill="#ff7fb0"/><circle cx="12" cy="34" r="8" fill="#b88cff"/><circle cx="13" cy="45" r="7" fill="#7fd0ff"/><circle cx="22" cy="17" r="7" fill="#b88cff"/>
+  <path d="M28 16 L24 6 L33 14 Z" fill="#fff" stroke="#d9cdf5" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M20 28 C20 18, 34 14, 42 20 C48 24, 56 32, 56 40 C56 47, 50 50, 44 49 C38 48, 34 46, 30 50 L28 58 L18 58 C18 48, 20 40, 20 28 Z" fill="#fff" stroke="#d9cdf5" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="37" cy="29" r="3" fill="#1d2340"/><circle cx="38" cy="28" r="1" fill="#fff"/>
+  <circle cx="50" cy="41" r="1.6" fill="#c9b8e8"/><circle cx="36" cy="38" r="3.5" fill="#ffc2da"/>
+  <path d="M44 45 C47 47, 51 46, 53 44" stroke="#c9b8e8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+const TOPICS = window.QUIZ_TOPICS || {}, BANK = window.QUIZ_BANK || {}, WORDS = window.QUIZ_WORDS || {}, TRICKY = window.QUIZ_TRICKY || {};
+const AV_COLOURS = ["#e0457b", "#7b5cff", "#1fa6e0", "#2bb673", "#ff8a1f", "#c77d1a"];
+const band = (age) => age <= 6 ? 0 : age <= 8 ? 1 : age <= 10 ? 2 : 3;
+const startLevel = (age) => band(age) * 3 + 1;
+const qRank = (q) => band(q.age) * 3 + (q.d || 1);
+const KIND_INFO = {math: {name: "Maths", colour: "#1fa6e0"}, spell: {name: "Spelling", colour: "#ff8a1f"}, telugu: {name: "Telugu", colour: "#d35400"}};
+const info = (k) => KIND_INFO[k] || TOPICS[k] || {name: k, colour: "#7b5cff"};
+
+// ================================================================== storage: players on this device
+const KEY = "kidsQuizHouse";
+let store = {players: [], lastId: null};
+let P = null;          // current player
+let S = null;          // current player's state (P.S)
+let saveTimer = null;
+
+function freshState(age) {
+  const L = startLevel(age), topics = {math: true, spell: true, telugu: false};
+  const levels = {math: L, spell: L, telugu: 1};
+  for (const t of Object.keys(TOPICS)) { topics[t] = t === "shows" ? age <= 8 : true; levels[t] = L; }
+  return {points: 0, levels, run: {}, miss: {}, owned: [], wall: "#fff1b8", roof: "#e0457b", custom: [],
+    settings: {read: true, pip: true, sounds: true, teLetters: false, topics}, stats: {asked: 0, first: 0}, recent: [], pipLog: [], session: null, turn: 0, triviaTurn: 0,
+    skills: {}, mistakes: {}, days: {}, lessonsDone: [], badges: [], rounds: 0, graduated: 0, round: null, paused: null};
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.players)) store = s; } catch (e) {}
+}
+function saveNow() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
+addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+
+// ================================================================== voice (the device's own)
+const synth = window.speechSynthesis || null;
+let voice = null, teVoice = null;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  teVoice = vs.find((v) => /^te/i.test(v.lang)) || null;
+  voice = vs.find((v) => v.lang === "en-AU") || vs.find((v) => v.lang === "en-GB") || vs.find((v) => /^en/.test(v.lang)) || null;
+}
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function speak(text, rate = 0.92) {
+  if (Array.isArray(text)) return sayAll(text, rate);
+  text = String(text).replace(/[\u0C00-\u0C7F]+/g, "").replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ");
+  if (!synth || !S || !S.settings.read) return Promise.reject();
+  return new Promise((res, rej) => {
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : "en-AU"; u.rate = rate; u.pitch = 1.05;
+      u.onend = () => res(); u.onerror = () => rej();
+      synth.speak(u);
+      setTimeout(res, 1500 + text.length * 110);
+    } catch (e) { rej(e); }
+  });
+}
+
+// ---------- family voice recordings (kept on this device in IndexedDB)
+let recSet = new Set(), playing = null;
+const adb = (() => { let p; return () => p || (p = new Promise((res, rej) => { const q = indexedDB.open("kqh-audio", 1);
+  q.onupgradeneeded = () => q.result.createObjectStore("clips"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); })); })();
+function idb(mode, fn) { return adb().then((db) => new Promise((res, rej) => { const tx = db.transaction("clips", mode), req = fn(tx.objectStore("clips"));
+  tx.oncomplete = () => res(req ? req.result : undefined); tx.onerror = () => rej(tx.error); })); }
+const audioGet = (k) => idb("readonly", (st) => st.get(k)), audioPut = (k, b) => idb("readwrite", (st) => st.put(b, k)), audioDel = (k) => idb("readwrite", (st) => st.delete(k));
+function loadRecSet() { try { idb("readonly", (st) => st.getAllKeys()).then((k) => { recSet = new Set(k || []); }).catch(() => {}); } catch (e) {} }
+function playBlob(blob) {
+  return new Promise((res) => { try { playing?.pause(); const url = URL.createObjectURL(blob), a = new Audio(url); playing = a;
+    a.onended = a.onerror = () => { URL.revokeObjectURL(url); res(); }; a.play().catch(() => res()); setTimeout(res, 8000); } catch (e) { res(); } });
+}
+async function playTe(item, rate = 0.85) {
+  if (!item) return;
+  if (recSet.has(item.key)) { try { const b = await audioGet(item.key); if (b) return playBlob(b); } catch (e) {} }
+  if (teVoice && S.settings.read) return new Promise((res) => { try { synth.cancel(); const u = new SpeechSynthesisUtterance(item.te); u.voice = teVoice; u.lang = teVoice.lang; u.rate = rate;
+    u.onend = u.onerror = () => res(); synth.speak(u); setTimeout(res, 4000); } catch (e) { res(); } });
+  return speak(item.tr.replace(/\(.*\)/, ""), 0.8).catch(() => {});
+}
+async function sayAll(parts, rate) {
+  for (const p of parts) { if (p == null) continue; if (typeof p === "string") await speak(p, rate).catch(() => {}); else await playTe(p.te, rate); }
+}
+const sayText = (x) => Array.isArray(x) ? x.map((p) => typeof p === "string" ? p : p && p.te ? p.te.tr : "").join(" ") : String(x || "");
+
+// ================================================================== Telugu (listening first)
+const LESSONS = window.QUIZ_LESSONS || [];
+const TEL = window.QUIZ_TELUGU || {vowels: [], consonants: [], numbers: [], words: {}};
+const TE_ITEMS = {};
+for (const [sk, list] of Object.entries(TEL.words)) TE_ITEMS[sk] = list.map(([te, tr, en, emoji]) => ({key: "te:" + te, te, tr, en, emoji}));
+TE_ITEMS.te_numbers = TEL.numbers.map(([n, te, tr]) => ({key: "te:" + te, te, tr, en: String(n), emoji: String(n), num: n}));
+TE_ITEMS.te_vowels = TEL.vowels.map(([l, snd, ex, exTr, mean, pic]) => ({key: "tl:" + l, te: l, tr: snd, en: `"${snd}" as in ${exTr} (${mean})`, emoji: pic, letter: true, ex: {te: ex, tr: exTr, mean, pic}}));
+TE_ITEMS.te_consonants = TEL.consonants.map(([l, snd]) => ({key: "tl:" + l, te: l, tr: snd, en: `"${snd}"`, emoji: l, letter: true}));
+TE_ITEMS.te_digits = TEL.numbers.map(([n, te, tr, d]) => ({key: "te:" + te, te, tr, en: String(n), emoji: d, digit: d, num: n}));
+const TE_NAMES = {te_family: "Family", te_numbers: "Counting 1 to 10", te_animals: "Animals", te_things: "Food and things", te_colours: "Colours", te_body: "My body", te_phrases: "Saying hello",
+  te_vowels: "Telugu vowels", te_consonants: "Telugu consonants", te_digits: "Telugu number shapes"};
+const TE_PICS = {te_family: "👨‍👩‍👧", te_numbers: "🔢", te_animals: "🐾", te_things: "🥭", te_colours: "🎨", te_body: "👀", te_phrases: "🙏", te_vowels: "అ", te_consonants: "క", te_digits: "౧"};
+const TE_LETTER_SKILLS = ["te_vowels", "te_consonants", "te_digits"];
+// lessons made from the word lists: 3 words a screen, each one playable
+for (const sk of Object.keys(TE_NAMES)) {
+  const items = TE_ITEMS[sk] || [], steps = [];
+  for (let i = 0; i < items.length; i += 3) { const g = items.slice(i, i + 3);
+    steps.push([g.map((x) => x.digit || (x.letter ? x.te : x.emoji)).join(" "), g.map((x) => x.letter ? `${x.te} says ${x.tr}` : x.digit ? `${x.digit} is ${x.en}` : `${x.tr} means ${x.en}`).join(". ") + ".", g]); }
+  LESSONS.push({id: sk, subject: "telugu", ages: [4, 12], pic: TE_PICS[sk], title: TE_NAMES[sk], letters: TE_LETTER_SKILLS.includes(sk),
+    steps: [[TE_PICS[sk], TE_LETTER_SKILLS.includes(sk) ? "Listen to each one, then say it out loud. Tap a word to hear it again." : "Listen to each word, then say it out loud. Tap a word to hear it again."], ...steps]});
+}
+const TE_LEVEL_SKILLS = {1: ["te_family", "te_numbers"], 2: ["te_family", "te_numbers", "te_animals"], 3: ["te_animals", "te_things", "te_numbers"], 4: ["te_things", "te_colours", "te_body"],
+  5: ["te_colours", "te_body", "te_phrases", "te_numbers"]};
+function teSkillsFor(L) {
+  const base = TE_LEVEL_SKILLS[L] || ["te_family", "te_numbers", "te_animals", "te_things", "te_colours", "te_body", "te_phrases"];
+  if (!S.settings.teLetters) return base;
+  return [...base, "te_vowels", ...(L >= 3 ? ["te_digits"] : []), ...(L >= 4 ? ["te_consonants"] : [])];
+}
+function makeTelugu(skill) {
+  const L = S.levels.telugu || 1;
+  skill = skill || pick(teSkillsFor(L));
+  let pool = TE_ITEMS[skill] || TE_ITEMS.te_family;
+  if (skill === "te_numbers" && L <= 2) pool = pool.slice(0, 5);
+  if (skill === "te_vowels" && L <= 2) pool = pool.slice(0, 6);
+  if (skill === "te_consonants") pool = pool.slice(0, L <= 5 ? 8 : L <= 6 ? 18 : pool.length);
+  let fresh = pool.filter((x) => !S.recent.includes(x.key)); if (!fresh.length) fresh = pool;
+  const it = pick(fresh); S.recent = [...S.recent.slice(-40), it.key];
+  const base = (x) => String(x.tr).replace(/\s*\(.*\)/, "").replace(/[^a-z]/gi, "").toLowerCase();
+  const others = shuffle(pool.filter((x) => x !== it && x.en !== it.en && base(x) !== base(it))).slice(0, 3);
+  const choices = shuffle([it, ...others]);
+  const meaning = (x) => x.num ? String(x.num) : `${x.emoji} ${x.en}`;
+  const why = it.letter ? `${it.te} says ${it.tr}${it.ex ? `, like in ${it.ex.tr} (${it.ex.te}), ${it.ex.mean} ${it.ex.pic}` : ""}.`
+    : it.digit ? `${it.digit} is the Telugu way to write ${it.en}. You say it ${it.tr}.` : `${it.tr} (${it.te}) means ${it.en}.`;
+  const q = {kind: "telugu", skill, why, teItem: it};
+  if (it.digit) return Object.assign(q, {prompt: "Which number is this?", big: it.digit, answer: String(it.num), options: choices.map((x) => String(x.num)), say: ["Which number is this?"]});
+  if (it.letter) {
+    if (Math.random() < .5) return Object.assign(q, {prompt: "Listen. Which sound does this letter make?", big: it.te, answer: it.tr, options: choices.map((x) => x.tr), hear: choices,
+      say: ["Which sound does this letter make?"]});
+    return Object.assign(q, {prompt: `Which letter makes the sound "${it.tr}"?`, answer: it.te, options: choices.map((x) => x.te), teOpts: true, say: [`Which letter makes the sound`, {te: it}]});
+  }
+  const listen = Math.random() < (L <= 2 ? 0.7 : 0.5);
+  if (listen) return Object.assign(q, {prompt: "Listen! What does it mean?", listen: true, answer: meaning(it), options: choices.map(meaning), say: ["Listen!", {te: it}, "What does it mean?"]});
+  return Object.assign(q, {prompt: it.num ? `How do you say ${it.num} in Telugu?` : `How do you say ${it.emoji} "${it.en}" in Telugu?`, answer: it.tr, options: choices.map((x) => x.tr), hear: choices,
+    say: [it.num ? `How do you say ${it.num} in Telugu?` : `How do you say ${it.en} in Telugu?`]});
+}
+
+// ================================================================== lessons & skills
+const TOPIC_LESSON = window.QUIZ_TOPIC_LESSON || {};
+const lessonById = (id) => LESSONS.find((l) => l.id === id);
+const SUBJECT_INFO = {maths: {name: "Maths", colour: "#1fa6e0"}, spelling: {name: "Spelling", colour: "#ff8a1f"}, telugu: {name: "Telugu", colour: "#d35400"}};
+const subjInfo = (s) => SUBJECT_INFO[s] || TOPICS[s] || {name: s, colour: "#7b5cff"};
+const subjectEnabled = (s) => s === "telugu" ? S.settings.topics.telugu === true : s === "maths" ? S.settings.topics.math !== false : s === "spelling" ? S.settings.topics.spell !== false : S.settings.topics[s] !== false;
+const lessonFits = (l) => P.age >= l.ages[0] - 1 && P.age <= l.ages[1] + 1;
+function lessonFor(topic, text) {
+  const t = String(text).toLowerCase();
+  let best = null, score = 0;
+  for (const l of LESSONS) {
+    if (l.subject !== topic || !l.keywords) continue;
+    const n = l.keywords.filter((k) => t.includes(k)).length;
+    if (n > score) { score = n; best = l.id; }
+  }
+  return best || TOPIC_LESSON[topic] || topic;
+}
+const DAY = 86400000;
+const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function skillStatus(id) {
+  const k = S.skills[id]; if (!k || k.r + k.w === 0) return "none";
+  return k.r >= 5 && k.r / (k.r + k.w) >= 0.75 ? "mastered" : "learning";
+}
+const dueMistakes = () => Object.entries(S.mistakes).filter(([, m]) => m.due <= Date.now()).map(([k]) => k);
+const allMistakes = () => Object.keys(S.mistakes);
+
+// ================================================================== question makers
+function enabledTrivia() {
+  return Object.keys(TOPICS).filter((t) => S.settings.topics[t] !== false && triviaPool(t).length);
+}
+function allQuestions(t) { return [...(BANK[t] || []), ...S.custom.filter((c) => c.topic === t)]; }
+function triviaPool(t) {
+  const L = S.levels[t] || startLevel(P.age), qs = allQuestions(t);
+  let pool = qs.filter((q) => { const r = qRank(q); return r >= L - 2 && r <= L; });
+  if (pool.length < 4) pool = qs.filter((q) => { const r = qRank(q); return r >= L - 5 && r <= L + 1; });
+  return pool.length >= 3 ? pool : [];
+}
+function nextKind() {
+  const kinds = [];
+  if (S.settings.topics.math !== false) kinds.push("math");
+  if (S.settings.topics.spell !== false) kinds.push("spell");
+  if (S.settings.topics.telugu === true) kinds.push("telugu");
+  const triv = enabledTrivia();
+  if (triv.length) kinds.push("trivia");
+  if (!kinds.length) return "math";
+  const k = kinds[S.turn++ % kinds.length];
+  if (k !== "trivia") return k;
+  return triv[S.triviaTurn++ % triv.length];
+}
+
+function makeTrivia(t, lessonId) {
+  let pool = triviaPool(t);
+  if (lessonId) {
+    const all = allQuestions(t).filter((q) => lessonFor(t, q.q) === lessonId);
+    const near = all.filter((q) => qRank(q) <= (S.levels[t] || 1) + 2);
+    pool = near.length >= 3 ? near : all.length ? all : pool;
+  }
+  let fresh = pool.filter((x) => !S.recent.includes(x.q));
+  if (!fresh.length) { S.recent = S.recent.filter((q) => !pool.some((p) => p.q === q)); fresh = pool; }
+  const it = pick(fresh);
+  S.recent = [...S.recent.slice(-40), it.q];
+  return {kind: t, skill: t === "shows" ? "shows" : lessonFor(t, it.q), prompt: it.q, answer: it.a, options: shuffle([it.a, ...it.w.slice(0, 3)]), why: it.why || `The answer is ${it.a}.`, say: it.q};
+}
+
+const SPELL_SKILL = (lv) => lv <= 1 ? "spell_sound" : lv === 2 ? "spell_digraph" : lv === 3 ? "spell_syllable" : "spell_tricky";
+function makeSpell(skill) {
+  let lv = Math.min(6, Math.max(1, Math.ceil(S.levels.spell / 2)));
+  if (skill) lv = {spell_sound: 1, spell_digraph: 2, spell_syllable: 3}[skill] || Math.min(6, Math.max(4, lv));
+  const list = (WORDS[lv] || WORDS[1]).filter((w) => !S.recent.includes(w[0]));
+  const [w, e, s] = pick(list.length ? list : WORDS[lv]);
+  S.recent = [...S.recent.slice(-40), w];
+  const extra = lv >= 3 ? 2 : lv === 2 ? 1 : 0;
+  const decoys = shuffle("aeioustrnlmcdp".split("").filter((c) => !w.toLowerCase().includes(c))).slice(0, extra);
+  return {kind: "spell", skill: SPELL_SKILL(lv), word: w, clue: e, sentence: s, tiles: shuffle([...w.split(""), ...decoys]), prompt: "Spell the word", say: `Spell ${w}. ${s} ${w}.`};
+}
+
+const seq = (from, steps, dir) => Array.from({length: steps}, (_, i) => from + (i + 1) * dir);
+const upTo = (from, steps, dir) => steps <= 1 ? "it's just the very next number!" : seq(from, steps - 1, dir).join(", ") + "… one more!";
+const MATH_LEVEL_SKILLS = {1:["count_on"],2:["count_on","count_back"],3:["count_on","count_back"],4:["missing","doubles"],5:["tens","times_basic"],6:["word","place_value"],
+  7:["place_value","times_basic"],8:["times","division"],9:["times","fractions"],10:["big_numbers","mult_split"],11:["fractions","percent","decimals"],12:["order_ops","squares","division"]};
+const MATH_SKILL_LEVEL = {count_on:2,count_back:2,missing:4,doubles:4,tens:5,times_basic:5,word:6,place_value:6,times:8,division:8,fractions:9,big_numbers:10,mult_split:10,percent:11,decimals:11,order_ops:12,squares:12};
+function makeMath(skill) {
+  let L = S.levels.math;
+  if (skill) L = Math.max(MATH_SKILL_LEVEL[skill] || L, Math.min(L, 12));
+  skill = skill || pick(MATH_LEVEL_SKILLS[Math.min(12, Math.max(1, L))]);
+  const q = genMath(skill, L); q.skill = skill; return q;
+}
+function genMath(skill, L) {
+  const Q = (prompt, answer, why, hints, extra = {}) => ({kind: "math", prompt, answer, why, hints, say: extra.say || prompt.replace("×", "times").replace("÷", "divided by").replace("−", "take away").replace("= ?", ""), dots: extra.dots || null});
+  const add = (a, b) => a + b <= 20
+    ? Q(`${a} + ${b} = ?`, a + b, `Start at ${a} and count on ${b}: ${seq(a, b, 1).join(", ")}. So ${a} + ${b} = ${a + b}.`,
+        [`Start at the bigger number, ${Math.max(a, b)}, and count on ${Math.min(a, b)} with your fingers.`, `Count on from ${Math.max(a, b)}: ${upTo(Math.max(a, b), Math.min(a, b), 1)}`], {dots: {a, b}, say: `What is ${a} plus ${b}?`})
+    : Q(`${a} + ${b} = ?`, a + b, `Tens: ${a - a % 10} + ${b - b % 10} = ${a - a % 10 + b - b % 10}. Ones: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}. Together: ${a + b}.`,
+        ["Add the tens first, then add the ones.", `Tens: ${a - a % 10} + ${b - b % 10}. Ones: ${a % 10} + ${b % 10}. Work out each part, then put them together.`], {say: `What is ${a} plus ${b}?`});
+  const sub = (a, b) => a <= 20
+    ? Q(`${a} − ${b} = ?`, a - b, `Start at ${a} and count back ${b}: ${seq(a, b, -1).join(", ")}. So ${a} − ${b} = ${a - b}.`,
+        [`Start at ${a} and count back ${b}.`, `Count back from ${a}: ${upTo(a, b, -1)}`], {dots: {a, take: b}, say: `What is ${a} take away ${b}?`})
+    : Q(`${a} − ${b} = ?`, a - b, `${a} take away ${b - b % 10} is ${a - (b - b % 10)}. Then take away ${b % 10} more: ${a - b}.`,
+        ["Take away the tens first, then the ones.", `First do ${a} − ${b - b % 10}, then take away ${b % 10} more.`], {say: `What is ${a} take away ${b}?`});
+  const times = (n, m) => Q(`${n} × ${m} = ?`, n * m, `${n} × ${m} means ${n} groups of ${m}. Count in ${m}s: ${seq(0, n, m).join(", ")}. So it's ${n * m}.`,
+        [`Count in ${m}s, ${n} times.`, `Count in ${m}s: ${n > 1 ? seq(0, n - 1, m).join(", ") + "… what comes next?" : "just one group!"}`], {say: `What is ${n} times ${m}?`});
+  const divide = (total, by) => Q(`${total} ÷ ${by} = ?`, total / by, `${total} ÷ ${by} asks how many ${by}s make ${total}. ${total / by} × ${by} = ${total}, so the answer is ${total / by}.`,
+        [`How many groups of ${by} make ${total}?`, `Count in ${by}s until you reach ${total}, and count how many jumps.`], {say: `What is ${total} divided by ${by}?`});
+  const fix = (v) => v - (v % 10) + Math.min(v % 10, 4);
+  const r = Math.random();
+  switch (skill) {
+    case "count_on": return L <= 1 ? add(rnd(1, 5), rnd(1, 5)) : L === 2 ? add(rnd(2, 6), rnd(1, 4)) : add(rnd(5, 12), rnd(3, 8));
+    case "count_back": { const a = L <= 2 ? rnd(4, 10) : rnd(10, 20); return sub(a, L <= 2 ? rnd(1, a - 1) : rnd(2, 9)); }
+    case "missing": { const a = rnd(2, 9), x = rnd(1, 9), t = a + x;
+      return Q(`${a} + ? = ${t}`, x, `Count up from ${a} to ${t}: ${seq(a, x, 1).join(", ")}. That's ${x} jumps.`, [`Start at ${a} and count up until you get to ${t}.`, `Hold up a finger for each number after ${a}. How many fingers when you reach ${t}?`], {say: `${a} plus what makes ${t}?`}); }
+    case "doubles": { const x = rnd(3, 10); return Q(`Double ${x} = ?`, 2 * x, `Double means two lots of the same: ${x} + ${x} = ${2 * x}.`, [`Double ${x} means ${x} plus ${x}.`, `Start at ${x} and count on ${x} more.`], {dots: {a: x, b: x}, say: `What is double ${x}?`}); }
+    case "tens": { const a = rnd(1, 5), b = rnd(1, 4); return Q(`${a * 10} + ${b * 10} = ?`, (a + b) * 10, `${a} tens and ${b} tens make ${a + b} tens, which is ${(a + b) * 10}.`, ["Think of tens as bundles of ten sticks. Count the bundles.", `${a} tens and ${b} tens. How many tens is that?`]); }
+    case "times_basic": return L <= 6 ? times(rnd(1, 6), pick([2, 5, 10])) : times(rnd(2, 10), pick([2, 3, 4, 5, 10]));
+    case "word": { const who = pick(["Sam", "Mia", "Leo", "Zara", "Ava", "Noah"]), what = pick(["balloons", "apples", "stickers", "shells", "cupcakes"]);
+      const a = rnd(6, 15), b = Math.min(rnd(3, 9), a - 1);
+      if (r < .5) return Q(`${who} has ${a} ${what} and gets ${b} more. How many now?`, a + b, `Put them together: ${a} + ${b} = ${a + b}.`, ["Getting more means we add.", `Start at ${a} and count on ${b}.`]);
+      return Q(`${who} has ${a} ${what} and gives away ${b}. How many are left?`, a - b, `Giving away means take away: ${a} − ${b} = ${a - b}.`, ["Giving away means we take away.", `Start at ${a} and count back ${b}.`]); }
+    case "place_value":
+      if (L <= 6) return add(fix(rnd(11, 45)), fix(rnd(11, 45)));
+      if (r < .5) return add(rnd(15, 59), rnd(15, 39));
+      { const a = rnd(40, 99), b = rnd(11, a - 10); return sub(a, b - (b % 10) + Math.min(b % 10, a % 10)); }
+    case "times": return L <= 8 ? times(rnd(2, 10), rnd(2, 10)) : times(rnd(2, 12), rnd(2, 12));
+    case "division": { if (L >= 12) { const by = rnd(3, 9); return divide(by * rnd(11, 25), by); } const by = rnd(2, 10); return divide(by * rnd(2, 10), by); }
+    case "fractions":
+      if (L <= 10) { const n = rnd(2, 12) * 4;
+        return r < .5 ? Q(`Half of ${n} = ?`, n / 2, `Half means two equal groups. ${n} ÷ 2 = ${n / 2}.`, ["Half means split into 2 equal groups.", `What number doubled makes ${n}?`], {say: `What is half of ${n}?`})
+          : Q(`A quarter of ${n} = ?`, n / 4, `A quarter means four equal groups. Half of ${n} is ${n / 2}, and half again is ${n / 4}.`, ["A quarter means split into 4 equal groups.", `Halve ${n}, then halve it again.`], {say: `What is a quarter of ${n}?`}); }
+      { const b = pick([3, 4, 5]), a = rnd(1, b - 1), n = b * rnd(2, 10);
+        return Q(`${a}/${b} of ${n} = ?`, a * n / b, `One ${b === 3 ? "third" : b === 4 ? "quarter" : "fifth"} of ${n} is ${n / b}. So ${a}/${b} is ${a} × ${n / b} = ${a * n / b}.`, [`First find one part: ${n} ÷ ${b}.`, `Then times that by ${a}.`], {say: `What is ${a} ${b === 3 ? "thirds" : b === 4 ? "quarters" : "fifths"} of ${n}?`}); }
+    case "big_numbers": if (r < .5) return add(rnd(120, 499), rnd(110, 399)); { const a = rnd(300, 899); return sub(a, rnd(110, a - 100)); }
+    case "mult_split": { const t = rnd(12, 49), m = rnd(3, 9);
+      return Q(`${t} × ${m} = ?`, t * m, `Split ${t} into ${t - t % 10} and ${t % 10}. ${t - t % 10} × ${m} = ${(t - t % 10) * m}, and ${t % 10} × ${m} = ${(t % 10) * m}. Together: ${t * m}.`,
+        ["Split the big number into tens and ones, and times each part.", `Work out ${t - t % 10} × ${m} and ${t % 10} × ${m}, then add them.`], {say: `What is ${t} times ${m}?`}); }
+    case "percent": { const n = rnd(2, 30) * 10, p = pick([10, 50, 25]);
+      return Q(`${p}% of ${n} = ?`, n * p / 100, `${p}% means ${p} out of every 100. ${p === 10 ? `Divide ${n} by 10` : p === 50 ? `Half of ${n}` : `A quarter of ${n}`} = ${n * p / 100}.`,
+        [p === 10 ? "10% means divide by 10." : p === 50 ? "50% means half." : "25% means a quarter.", p === 25 ? `Halve ${n}, then halve again.` : `Work it out from ${n}.`], {say: `What is ${p} percent of ${n}?`}); }
+    case "decimals": { const a = rnd(1, 9) + rnd(1, 9) / 10, b = rnd(1, 5) + rnd(1, 9) / 10, ans = Math.round((a + b) * 10) / 10;
+      return Q(`${a} + ${b} = ?`, ans, `Add the whole numbers (${Math.floor(a)} + ${Math.floor(b)}) and the tenths (${Math.round(a % 1 * 10)} + ${Math.round(b % 1 * 10)} tenths), then put them together: ${ans}.`,
+        ["Line up the decimal points. Add the tenths, then the whole numbers.", "If the tenths add up to 10 or more, that makes one more whole."], {say: `What is ${a} plus ${b}?`}); }
+    case "order_ops": { const a = rnd(2, 20), b = rnd(2, 9), c = rnd(2, 9);
+      return Q(`${a} + ${b} × ${c} = ?`, a + b * c, `Do the times first: ${b} × ${c} = ${b * c}. Then add ${a}: ${a + b * c}.`, ["Do the times part first, then the plus.", `Work out ${b} × ${c} first.`], {say: `What is ${a} plus ${b} times ${c}?`}); }
+    case "squares": { const n = rnd(4, 15); return Q(`${n}² = ?`, n * n, `${n} squared means ${n} × ${n} = ${n * n}.`, [`${n} squared means ${n} times ${n}.`, `Count in ${n}s, ${n} times.`], {say: `What is ${n} squared?`}); }
+  }
+  return add(rnd(1, 5), rnd(1, 5));
+}
+
+// ================================================================== play screen
+let cur = null, tries = 0, unlockAt = 0, unlockedAt = 0, quickWrong = 0, input = "", picked = [], lockId = 0;
+
+function renderTop() {
+  const on = !!P;
+  $("playerChip").hidden = $("starsBox").hidden = $("tabs").hidden = !on;
+  if (!on) return;
+  $("playerChip").innerHTML = `${avatarHtml(P, 32)}${esc(P.name)}`;
+  $("points").textContent = S.points;
+}
+
+function rememberSession() {
+  S.session = cur ? {cur, tries, at: Date.now()} : null; save();
+}
+
+// ---------- sounds & confetti
+let actx = null;
+function tone(freq, dur, when = 0, type = "sine", vol = 0.12) {
+  if (!S || S.settings.sounds === false) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur);
+  } catch (e) {}
+}
+const sndRight = () => { tone(660, .15); tone(880, .25, .12); };
+const sndWrong = () => tone(220, .3, 0, "triangle", .08);
+const sndFanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, i * .13));
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div"); box.className = "confetti";
+  const cols = ["#e0457b", "#ffc531", "#2bb673", "#1fa6e0", "#7b5cff", "#ff8a1f"];
+  box.innerHTML = Array.from({length: 46}, () => `<i style="left:${Math.random() * 100}%;background:${pick(cols)};animation-delay:${Math.random() * .6}s;animation-duration:${1.8 + Math.random()}s"></i>`).join("");
+  document.body.append(box); setTimeout(() => box.remove(), 3200);
+}
+
+// ---------- rounds
+const ROUND_LEN = 5;
+function startRound(mode, opts = {}) {
+  let len = ROUND_LEN, queue = null;
+  if (mode === "review") { queue = shuffle(dueMistakes().length ? dueMistakes() : allMistakes()).slice(0, ROUND_LEN); len = queue.length; }
+  if (mode === "lesson") len = 3;
+  S.round = {mode, topic: opts.topic || null, lesson: opts.lesson || null, n: 0, right: 0, stars: 0, len, queue, used: []};
+  save(); tab("play"); next();
+}
+function reviewQuestion(key) {
+  const m = S.mistakes[key]; if (!m) return null;
+  const q = JSON.parse(JSON.stringify(m.q));
+  if (q.options) q.options = shuffle(q.options);
+  if (q.tiles) q.tiles = shuffle(q.tiles);
+  q.review = key; return q;
+}
+function buildQuestion() {
+  const R = S.round;
+  if (R.mode === "review") { while (R.queue.length) { const q = reviewQuestion(R.queue.shift()); if (q) return q; } return null; }
+  if (R.mode === "lesson") { const l = lessonById(R.lesson);
+    return l.subject === "maths" ? makeMath(l.id) : l.subject === "spelling" ? makeSpell(l.id) : l.subject === "telugu" ? makeTelugu(l.id) : makeTrivia(l.subject, l.id); }
+  if (R.mode === "mix") { const due = dueMistakes().filter((k) => !R.used.includes(k));
+    if (due.length && Math.random() < 0.25) { const k = pick(due); R.used.push(k); const q = reviewQuestion(k); if (q) return q; } }
+  const k = R.mode === "topic" ? R.topic : nextKind();
+  return k === "math" ? makeMath() : k === "spell" ? makeSpell() : k === "telugu" ? makeTelugu() : makeTrivia(k);
+}
+function next() {
+  pipMsgs = []; pipAsks = 0; hintStep = 0;
+  tries = 0; input = ""; picked = [];
+  if (!S.round) S.round = {mode: "mix", n: 0, right: 0, stars: 0, len: ROUND_LEN, used: []};
+  if (S.round.n >= S.round.len) { roundEnd(); return; }
+  cur = buildQuestion();
+  if (!cur) { roundEnd(); return; }
+  S.stats.asked++;
+  rememberSession();
+  drawQuestion();
+  lockThenRead();
+}
+function resume() {
+  cur = S.session.cur; tries = S.session.tries || 0;
+  pipMsgs = []; pipAsks = 0; hintStep = 0; input = ""; picked = [];
+  drawQuestion(); lockThenRead();
+}
+
+// ---------- daily goal
+const GOAL = 3;
+function goalHtml() {
+  const n = S.days[todayKey()] || 0;
+  const cal = Array.from({length: 7}, (_, i) => { const d = new Date(Date.now() - (6 - i) * DAY), k = todayKey(d), c = S.days[k] || 0;
+    return `<span class="${c >= GOAL ? "g" : c ? "p" : ""}${i === 6 ? " t" : ""}" title="${k}"><b>${"SMTWTFS"[d.getDay()]}</b>${c >= GOAL ? "⭐" : c ? "✓" : ""}</span>`; }).join("");
+  return `<div class="goal"><span>Today's goal</span><span class="dots3">${Array.from({length: GOAL}, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? "✓" : ""}</i>`).join("")}</span>
+    <span>${n >= GOAL ? "Done! Brilliant!" : `${n} of ${GOAL} rounds`}</span></div><div class="cal" aria-label="This week">${cal}</div>`;
+}
+
+// ---------- badges
+const BADGES = [
+  {id: "first_round", e: "🎈", n: "First round", ok: () => S.rounds >= 1},
+  {id: "perfect", e: "💯", n: "Perfect round", ok: (R) => R && R.mode !== "lesson" && R.right === R.len && R.len >= 5},
+  {id: "rounds10", e: "🏅", n: "10 rounds", ok: () => S.rounds >= 10},
+  {id: "rounds50", e: "🏆", n: "50 rounds", ok: () => S.rounds >= 50},
+  {id: "days3", e: "📅", n: "Played on 3 days", ok: () => Object.keys(S.days).length >= 3},
+  {id: "days10", e: "🗓️", n: "Played on 10 days", ok: () => Object.keys(S.days).length >= 10},
+  {id: "goal", e: "🎯", n: "Daily goal done", ok: () => Object.values(S.days).some((v) => v >= GOAL)},
+  {id: "lesson1", e: "📖", n: "First lesson", ok: () => S.lessonsDone.length >= 1},
+  {id: "lessons5", e: "🎓", n: "5 lessons", ok: () => S.lessonsDone.length >= 5},
+  {id: "master1", e: "⭐", n: "First skill mastered", ok: () => Object.keys(S.skills).some((k) => skillStatus(k) === "mastered")},
+  {id: "master5", e: "🌟", n: "5 skills mastered", ok: () => Object.keys(S.skills).filter((k) => skillStatus(k) === "mastered").length >= 5},
+  {id: "times", e: "✖️", n: "Times table champion", ok: () => skillStatus("times") === "mastered"},
+  {id: "spell", e: "🔤", n: "Spelling star", ok: () => skillStatus("spell_tricky") === "mastered" || skillStatus("spell_syllable") === "mastered"},
+  {id: "tricky5", e: "🔧", n: "Fixed 5 tricky ones", ok: () => S.graduated >= 5},
+  {id: "q100", e: "💪", n: "100 questions", ok: () => S.stats.asked >= 100},
+  {id: "house10", e: "🏡", n: "Home decorator", ok: () => S.inventory && itemsTotal() >= 10},
+  {id: "dress", e: "🎩", n: "Dressed up", ok: () => (S.accOwned || []).length >= 1},
+  {id: "home2", e: "🏖️", n: "Second home", ok: () => S.houses && S.houses.length >= 2},
+  {id: "home5", e: "🏰", n: "Property tycoon", ok: () => S.houses && S.houses.length >= 5},
+];
+function checkBadges(R) {
+  const got = [];
+  for (const b of BADGES) if (!S.badges.includes(b.id) && b.ok(R)) { S.badges.push(b.id); got.push(b); }
+  return got;
+}
+
+function roundEnd() {
+  const R = S.round || {n: 0, right: 0, stars: 0, len: 0, mode: "mix"};
+  S.rounds++; const dk = todayKey(); S.days[dk] = (S.days[dk] || 0) + 1;
+  let extra = "";
+  if (R.mode === "lesson" && R.lesson && !S.lessonsDone.includes(R.lesson)) { S.lessonsDone.push(R.lesson); S.points += 15; R.stars += 15; extra = "Lesson complete! +15 bonus stars"; }
+  const got = checkBadges(R);
+  const mystery = S.rounds % 3 === 0;
+  const back = R.mode === "lesson" && S.paused;
+  S.round = null; S.session = null; cur = null; save(); renderTop();
+  const reviewDone = R.mode === "review";
+  $("card").innerHTML = `<div class="start end">
+    <div style="width:110px;margin:0 auto">${UNI}</div>
+    <h1>${R.mode === "lesson" ? "Well done!" : reviewDone ? "Tricky ones practised!" : "Round complete!"}</h1>
+    <p>${R.right} out of ${R.len} right first time${extra ? " · " + extra : ""}</p>
+    <div class="big">+${R.stars} ⭐</div>
+    ${goalHtml()}
+    ${got.length ? `<h2 class="sec" style="margin-top:14px">New badge${got.length > 1 ? "s" : ""}!</h2><div class="newb">${got.map((b) => `<div class="badge2"><div class="e">${b.e}</div><small>${esc(b.n)}</small></div>`).join("")}</div>` : ""}
+    ${mystery ? `<p style="margin-top:14px;font-weight:700">A mystery box! Tap it to open.</p><button class="mystery" id="mystery" aria-label="Open the mystery box">🎁</button><p id="mysteryOut" style="font:700 22px Fredoka,sans-serif;color:#b07d00;min-height:28px"></p>` : ""}
+    ${back ? `<button class="go" id="backRound">Back to my round</button>` : `<button class="go" id="again">Play another round</button>`}
+    <button class="alt" id="toLearn">Learn something new</button>
+    <button class="linkbtn" id="toHouse">Spend my stars</button></div>`;
+  sndFanfare(); confetti();
+  const n = S.days[dk];
+  speak(`${R.mode === "lesson" ? "Well done!" : "Round complete!"} You got ${R.right} out of ${R.len} right first time.${n === GOAL ? " And you reached today's goal!" : ""}${got.length ? " You earned a new badge!" : ""}`).catch(() => {});
+  if (mystery) $("mystery").onclick = () => { const b = $("mystery"); if (b.disabled) return; b.disabled = true; const win = pick([10, 15, 20, 25, 30, 40]);
+    S.points += win; save(); renderTop(); b.textContent = "✨"; b.style.animation = "none"; $("mysteryOut").textContent = `+${win} bonus stars!`; tone(1047, .4); confetti(); speak(`Wow! ${win} bonus stars!`).catch(() => {}); };
+  if (back) $("backRound").onclick = () => { S.round = S.paused.round; S.session = S.paused.session; S.paused = null; save(); if (S.session && S.session.cur) resume(); else next(); };
+  else $("again").onclick = () => startRound("mix");
+  $("toLearn").onclick = () => tab("learn");
+  $("toHouse").onclick = () => tab("house");
+}
+
+function homeScreen() {
+  tab("play");
+  const s = S.session, tricky = allMistakes().length, due = dueMistakes().length;
+  const kinds = [["math", "Maths"], ["spell", "Spelling"], ["telugu", "Telugu"], ...enabledTrivia().map((t) => [t, TOPICS[t].name])].filter(([k]) => S.settings.topics[k] !== false);
+  $("card").innerHTML = `<div class="start">
+    <button type="button" class="avbtn" id="avEdit" aria-label="Change my character">${avatarHtml(P, 110)}<small>✏️ Change</small></button>
+    <h1>Hi ${esc(P.name)}!</h1>
+    ${goalHtml()}
+    ${s && s.cur ? `<div class="resume">Welcome back! You were in the middle of a ${esc(info(s.cur.kind).name)} question.</div><button class="go" id="carry">Carry on</button>`
+      : `<button class="go" id="begin">Play a round</button>`}
+    ${tricky ? `<button class="alt" id="review">Practise my tricky ones (${due || tricky})</button>` : ""}
+    <p class="muted" style="margin-top:16px">Or choose a topic:</p>
+    <div class="choices">${kinds.map(([k, n]) => `<button data-kind="${k}" style="background:${info(k).colour}">${esc(n)}</button>`).join("")}</div>
+    <button class="linkbtn" id="switchP">Not ${esc(P.name)}? Switch player</button>
+    <p style="margin:6px 0 0"><a class="linkbtn" href="privacy.html">Privacy & security</a></p></div>`;
+  if ($("carry")) $("carry").onclick = () => { $("carry").disabled = true; if (!S.round) S.round = {mode: "mix", n: 0, right: 0, stars: 0, len: ROUND_LEN, used: []}; resume(); };
+  if ($("begin")) $("begin").onclick = () => { $("begin").disabled = true; startRound("mix"); };
+  if ($("review")) $("review").onclick = () => startRound("review");
+  document.querySelectorAll("[data-kind]").forEach((b) => b.onclick = () => startRound("topic", {topic: b.dataset.kind}));
+  $("switchP").onclick = whoScreen;
+  $("avEdit").onclick = () => avatarScreen(false);
+  if (s && s.cur) speak(`Welcome back, ${P.name}!`).catch(() => {});
+}
+
+function drawQuestion(extra = "") {
+  const c = cur, K = info(c.kind);
+  const lvl = S.levels[c.kind === "spell" ? "spell" : c.kind] || 1;
+  let body = "";
+  if (c.options) body = `${c.big ? `<div class="tebig" aria-hidden="true">${esc(c.big)}</div>` : ""}${c.listen ? `<button class="go" id="bigHear" type="button" style="margin:0 auto 14px">🔊 Hear it again</button>` : ""}
+    <div class="opts${c.teOpts ? " te" : ""}${c.hear ? " withhear" : ""}">${c.options.map((o, i) => c.hear ? `<div class="optwrap"><button class="opt" data-i="${i}">${esc(o)}</button><button class="hear" type="button" data-hear="${i}" aria-label="Hear ${esc(o)}">🔊</button></div>`
+      : `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+  if (c.kind === "spell") body = `${c.clue ? `<div class="clue" aria-hidden="true">${c.clue}</div>` : ""}<p class="sentence">${esc(c.sentence.replace(new RegExp("\\b" + c.word + "\\b", "i"), "____"))}</p>
+    <div class="slots">${c.word.split("").map((_, i) => `<button type="button" class="slot ${picked[i] != null ? "filled" : ""}" data-s="${i}" aria-label="${picked[i] != null ? "Remove letter " + esc(c.tiles[picked[i]]) : "Empty space"}">${picked[i] != null ? esc(c.tiles[picked[i]]) : ""}</button>`).join("")}</div>
+    <div class="tiles">${c.tiles.map((t, i) => `<button class="tile ${picked.includes(i) ? "used" : ""}" data-t="${i}">${esc(t)}</button>`).join("")}</div>
+    <div class="spellctl"><button type="button" class="btn" id="undo" ${picked.length ? "" : "disabled"}>↩ Undo</button><button type="button" class="btn" id="clearAll" ${picked.length ? "" : "disabled"}>Start again</button>
+    <button class="go" id="check" ${picked.length === c.word.length ? "" : "disabled"}>Check</button></div>`;
+  if (c.kind === "math") body = `<div class="answer"><output id="out">${esc(input || "?")}</output></div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9,0].map((n) => `<button class="key" data-k="${n}">${n}</button>`).join("")}<button class="key" data-k=".">.</button><button class="key" data-k="del">⌫</button><button class="key" data-k="clr" style="grid-column:span 3">Clear</button></div>
+    <button class="go" id="check" ${input ? "" : "disabled"}>Check</button>`;
+  const R = S.round;
+  $("card").innerHTML = `<span class="badge" style="background:${K.colour}">${esc(K.name)}${c.review ? " · Tricky one" : ` · Level ${lvl}`}</span>${R ? `<span class="rprog">${R.mode === "lesson" ? "Practice" : "Question"} ${Math.min(R.n + 1, R.len)} of ${R.len}</span>` : ""}
+    <div class="qrow"><div class="q">${esc(c.prompt)}</div>
+      ${S.settings.pip !== false ? `<button class="pipbtn" id="pipOpen" aria-label="Ask Ira for help">${UNI}Help</button>` : ""}
+      <button class="say" id="say" aria-label="Read it again"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#5a6185"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="#5a6185" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
+    <div class="think"><b id="bar"></b></div><div class="thinklbl" id="tl"></div>
+    <div id="body">${body}</div>${extra}`;
+  wire();
+  if (Date.now() < unlockAt) $("body").classList.add("locked");
+}
+
+function lockThenRead(text) {
+  const id = ++lockId;
+  const words = sayText(text || cur.say).split(/\s+/).length + (Array.isArray(text || cur.say) ? 3 : 0);
+  const min = Math.max(2500, words * 330);
+  unlockAt = Date.now() + min;
+  $("body").classList.add("locked");
+  $("tl").textContent = "Listen and think…";
+  const bar = $("bar"); bar.style.transition = "none"; bar.style.width = "0";
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${min}ms linear`; bar.style.width = "100%"; }));
+  const done = () => { if (id !== lockId) return; if (Date.now() >= unlockAt) unlock(); else setTimeout(done, unlockAt - Date.now()); };
+  speak(text || cur.say).then(done, () => setTimeout(done, min));
+}
+function unlock() { const b = $("body"); if (!b) return; b.classList.remove("locked"); $("tl").textContent = "Now choose your answer!"; unlockedAt = Date.now(); }
+const isLocked = () => Date.now() < unlockAt || $("body")?.classList.contains("locked");
+
+function wire() {
+  $("say").onclick = () => { speak(cur.say).catch(() => {}); };
+  if ($("bigHear")) $("bigHear").onclick = () => playTe(cur.teItem);
+  document.querySelectorAll("[data-hear]").forEach((h) => h.onclick = (e) => { e.stopPropagation(); playTe(cur.hear[+h.dataset.hear]); });
+  if ($("pipOpen")) $("pipOpen").onclick = openPip;
+  document.querySelectorAll("[data-trick]").forEach((t) => t.onclick = () => { S.paused = {round: S.round, session: S.session}; save(); openLesson(t.dataset.trick); });
+  document.querySelectorAll(".opt").forEach((b) => b.onclick = () => { if (isLocked() || b.classList.contains("wrong")) return; answer(cur.options[+b.dataset.i] === cur.answer, b); });
+  document.querySelectorAll(".tile").forEach((b) => b.onclick = () => { if (isLocked()) return; if (picked.length < cur.word.length) { picked.push(+b.dataset.t); redraw(); } });
+  if ($("undo")) $("undo").onclick = () => { if (isLocked() || !picked.length) return; picked.pop(); redraw(); };
+  if ($("clearAll")) $("clearAll").onclick = () => { if (isLocked() || !picked.length) return; picked = []; redraw(); };
+  document.querySelectorAll(".slot").forEach((s) => s.onclick = () => { if (isLocked()) return; const i = +s.dataset.s; if (picked[i] != null) { picked.splice(i, 1); redraw(); } });
+  document.querySelectorAll(".key").forEach((b) => b.onclick = () => { if (isLocked()) return; const k = b.dataset.k;
+    if (k === "." && input.includes(".")) return;
+    input = k === "del" ? input.slice(0, -1) : k === "clr" ? "" : (input + k).slice(0, 6); redraw(); });
+  const chk = $("check");
+  if (chk) chk.onclick = () => { if (isLocked()) return;
+    if (cur.kind === "spell") answer(picked.map((i) => cur.tiles[i]).join("").toLowerCase() === cur.word.toLowerCase(), chk);
+    else answer(Math.abs(parseFloat(input) - cur.answer) < 1e-9, chk); };
+}
+function redraw() { const keep = $("body").classList.contains("locked"); const extra = $("card").querySelector(".explain")?.outerHTML || ""; drawQuestion(extra);
+  if (!keep) { $("body").classList.remove("locked"); $("tl").textContent = "Now choose your answer!"; $("bar").style.width = "100%"; } }
+
+function levelKey() { return cur.kind; }
+function answer(ok, el) {
+  const fast = Date.now() - unlockedAt < 900;
+  tries++;
+  const k = levelKey();
+  S.run[k] = S.run[k] || 0; S.miss[k] = S.miss[k] || 0;
+  if (ok) {
+    quickWrong = 0;
+    let pts = 3;
+    if (tries === 1) {
+      S.stats.first++; S.run[k]++; S.miss[k] = 0;
+      pts = 10 + 2 * (S.levels[k] - 1) + (S.run[k] >= 3 ? 5 : 0);
+      if (hintStep >= 2) pts = Math.ceil(pts / 2);
+      if (S.run[k] >= 3 && S.levels[k] < 12) { S.levels[k]++; S.run[k] = 0; }
+    }
+    if (tries === 1 && cur.skill) { const sk = S.skills[cur.skill] = S.skills[cur.skill] || {r: 0, w: 0}; sk.r++; }
+    if (cur.review && S.mistakes[cur.review]) { const m = S.mistakes[cur.review];
+      if (tries === 1) { m.box++; if (m.box >= 3) { delete S.mistakes[cur.review]; S.graduated++; } else m.due = Date.now() + [1, 3, 7][m.box] * DAY; } }
+    if (S.round) { S.round.n++; if (tries === 1) S.round.right++; S.round.stars += pts; }
+    S.points += pts; S.session = null; save(); renderTop(); sndRight();
+    if (cur.options) el.classList.add("right");
+    if (k === "spell") document.querySelectorAll(".slot").forEach((s) => s.classList.add("ok"));
+    const msg = tries === 1 ? pick(["Brilliant!", "You got it!", "Super thinking!", "Yes! Well done!"]) : "Great, you worked it out!";
+    $("card").querySelector(".explain")?.remove();
+    $("card").insertAdjacentHTML("beforeend", `<div class="yay">${msg} +${pts} ⭐</div><div class="pop">+${pts}</div>`);
+    $("body").classList.add("locked"); unlockAt = Date.now() + 99999; lockId++;
+    speak(msg).catch(() => {});
+    setTimeout(() => { if (!$("v-play").hidden) next(); else cur = null; }, 1700);
+    return;
+  }
+  S.run[k] = 0;
+  sndWrong();
+  if (tries === 1) {
+    if (cur.skill) { const sk = S.skills[cur.skill] = S.skills[cur.skill] || {r: 0, w: 0}; sk.w++; }
+    const mk = cur.review || (cur.skill || cur.kind) + "|" + (cur.teItem ? cur.teItem.key + "|" + cur.prompt : cur.word || cur.prompt);
+    const snap = JSON.parse(JSON.stringify(cur)); delete snap.review;
+    S.mistakes[mk] = {q: snap, box: 0, due: Date.now() + DAY};
+    const keys = Object.keys(S.mistakes); if (keys.length > 60) delete S.mistakes[keys[0]];
+  }
+  if (tries === 1) { S.miss[k]++; const floor = Math.max(1, startLevel(P.age) - 3); if (S.miss[k] >= 2 && S.levels[k] > floor) { S.levels[k]--; S.miss[k] = 0; } }
+  if (fast && cur.options) quickWrong++;
+  rememberSession(); renderTop();
+  el.classList.add("shake");
+  if (cur.options) el.classList.add("wrong");
+  if (k === "spell") document.querySelectorAll(".slot").forEach((s, i) => s.classList.add(cur.tiles[picked[i]] === cur.word[i] ? "ok" : "bad"));
+  const why = k === "spell" ? `Let's sound it out: ${cur.word.split("").join(" · ")}. That spells ${cur.word}. ${TRICKY[cur.word] || ""}` : cur.why;
+  let dots = "";
+  if (k === "math" && cur.dots) {
+    const d = cur.dots;
+    dots = `<div class="dots" aria-hidden="true">${d.take != null ? Array.from({length: d.a}, (_, i) => `<i class="${i >= d.a - d.take ? "x" : ""}"></i>`).join("") : Array.from({length: d.a}, () => "<i></i>").join("") + Array.from({length: d.b}, () => '<i class="b"></i>').join("")}</div>`;
+  }
+  const les = cur.skill && lessonById(cur.skill) && !(S.round && S.round.mode === "lesson");
+  const box = `<div class="explain"><div class="owl" aria-hidden="true">${UNI}</div><div><h3>Not quite. Here's a tip:</h3><p>${esc(why)}</p>${dots}${les ? `<button class="trick" data-trick="${esc(cur.skill)}">Learn the trick with Ira</button>` : ""}</div></div>`;
+  if (quickWrong >= 2) { quickWrong = 0; slowDown(why); return; }
+  setTimeout(() => {
+    if (k === "spell") picked = [];
+    if (k === "math") input = "";
+    if (!cur.options) drawQuestion(box); else { $("card").querySelector(".explain")?.remove(); $("card").insertAdjacentHTML("beforeend", box); }
+    const t = $("card").querySelector("[data-trick]");
+    if (t) t.onclick = () => { S.paused = {round: S.round, session: S.session}; save(); openLesson(t.dataset.trick); };
+    lockThenRead(why + " Now try again.");
+  }, cur.options ? 300 : 900);
+}
+
+function slowDown(why) {
+  $("card").insertAdjacentHTML("beforeend", `<div class="slow"><div><div class="big" id="cd">5</div><h2>Detective time! 🔍</h2><p class="muted">Super-fast tapping doesn't win stars.<br>Listen to the whole question, then pick the answer you really think.</p></div></div>`);
+  speak("Detective time! Super fast tapping doesn't win stars. Listen to the whole question, then pick the answer you really think.").catch(() => {});
+  let n = 5;
+  const t = setInterval(() => { n--; if ($("cd")) $("cd").textContent = n; if (n <= 0) { clearInterval(t); $("card").querySelector(".slow")?.remove(); drawQuestion(`<div class="explain"><div class="owl" aria-hidden="true">${UNI}</div><div><h3>Here's a tip:</h3><p>${esc(why)}</p></div></div>`); lockThenRead(cur.say); } }, 1000);
+}
+
+// ================================================================== Pip the helper owl (built-in hints)
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let pipMsgs = [], pipAsks = 0, hintStep = 0, rec = null, recOn = false;
+
+function explainTask() {
+  const c = cur;
+  if (c.options) return `Listen: ${c.prompt} Then look at the ${c.options.length} answers and pick the one you think is right.`;
+  if (c.kind === "spell") return "Read the sentence. Which word goes in the gap? Tap the orange letters in the right order to spell it.";
+  if (c.prompt.includes("?") && / \? = /.test(c.prompt)) return "The question mark is the missing number. What number makes the sum right?";
+  return "Work out the answer, then tap the numbers to type it and press Check.";
+}
+function hint(kind) {
+  const c = cur;
+  if (kind === "explain") return explainTask();
+  if (kind === "count" && c.kind === "math") { hintStep = Math.max(hintStep, 2); return c.hints[1]; }
+  if (kind === "sound" && c.kind === "spell") { hintStep = Math.max(hintStep, 2); return `It starts with the letter ${c.word[0].toUpperCase()}.`; }
+  hintStep++;
+  if (c.options) {
+    const left = c.options.filter((o, i) => o !== c.answer && !$("card").querySelector(`.opt[data-i="${i}"]`)?.classList.contains("wrong"));
+    if (hintStep === 1) return "Read the question again slowly and think. Which answer sounds right?";
+    if (left.length > 1) { const w = left[0]; $("card").querySelector(`.opt[data-i="${c.options.indexOf(w)}"]`)?.classList.add("wrong"); return `It's not ${w}. I crossed that one out for you!`; }
+    return "You're nearly there! Choose the one you think fits best.";
+  }
+  if (c.kind === "spell") {
+    if (hintStep === 1) { speak(c.word.split("").join(" ... "), 0.6).catch(() => {}); return `Say the word slowly and listen for each sound. It has ${c.word.length} letters.`; }
+    if (hintStep === 2) return `It starts with the letter ${c.word[0].toUpperCase()}.`;
+    return `The first two letters are ${c.word[0].toUpperCase()} and ${c.word[1].toUpperCase()}. What comes next?`;
+  }
+  return c.hints[Math.min(hintStep, 2) - 1];
+}
+function intent(text) {
+  const t = text.toLowerCase();
+  if (/slow|again|repeat|read/.test(t)) return "slow";
+  if (/count|finger/.test(t)) return "count";
+  if (/sound|letter|start|begin/.test(t)) return "sound";
+  if (/don.?t|understand|get it|what do i|how do i|confus|mean/.test(t)) return "explain";
+  if (/hint|help|clue|stuck|hard|tricky/.test(t)) return "hint";
+  return null;
+}
+function pipChips() {
+  const list = [["slow", "Read it slowly"], ["explain", "I don't get it"], ["hint", "Give me a hint"]];
+  if (cur.kind === "math") list.push(["count", "Help me work it out"]);
+  if (cur.kind === "spell") list.push(["sound", "First letter?"]);
+  return list;
+}
+function drawPip() {
+  const box = $("card").querySelector(".pip"); if (!box) return;
+  box.querySelector(".msgs").innerHTML = pipMsgs.map((m) => `<div class="msg ${m.who === "pip" ? "owl" : "kid"}">${esc(m.text)}</div>`).join("");
+  const ms = box.querySelector(".msgs"); ms.scrollTop = ms.scrollHeight;
+}
+function openPip() {
+  if (!pipMsgs.length) pipMsgs.push({who: "pip", text: `Hi ${P.name}! I'm Ira the unicorn. What do you need help with?`});
+  $("card").insertAdjacentHTML("beforeend", `<div class="pip" role="dialog" aria-label="Ira the helper unicorn">
+    <div class="piphead"><span class="o">${UNI}</span><h3>Ask Ira</h3><button id="pipClose" aria-label="Back to the question">✕</button></div>
+    <div class="msgs"></div>
+    <div class="chips">${pipChips().map(([v, l]) => `<button data-ask="${v}">${esc(l)}</button>`).join("")}</div>
+    <p class="heard" id="heard">${Rec ? "Tap the microphone and ask Ira, or tap a button." : ""}</p>
+    ${Rec ? `<div class="ask"><button type="button" class="mic" id="mic" aria-label="Talk to Ira"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0012 0M12 17v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>` : ""}
+  </div>`);
+  drawPip();
+  if (pipMsgs.length === 1) speak(pipMsgs[0].text).catch(() => {});
+  $("pipClose").onclick = closePip;
+  const LABELS = Object.fromEntries(pipChips());
+  $("card").querySelectorAll("[data-ask]").forEach((b) => b.onclick = () => askPip(b.dataset.ask, LABELS[b.dataset.ask]));
+  if ($("mic")) $("mic").onclick = toggleMic;
+}
+function closePip() { stopMic(); $("card").querySelector(".pip")?.remove(); }
+function askPip(kind, said) {
+  S.pipLog = [...(S.pipLog || []).slice(-29), {t: Date.now(), q: said}]; save();
+  pipMsgs.push({who: "kid", text: said});
+  let reply;
+  if (kind === "slow") { reply = "Okay, here it is slowly."; pipMsgs.push({who: "pip", text: reply}); drawPip(); speak(cur.say, 0.7).catch(() => {}); return; }
+  if (!kind) reply = "I can read the question slowly, explain it, or give you a hint. Which one would you like?";
+  else if (++pipAsks > 6) reply = "I think you're ready! Have a go, I believe in you.";
+  else reply = hint(kind);
+  pipMsgs.push({who: "pip", text: reply}); drawPip();
+  speak(reply).catch(() => {});
+}
+function stopMic() { try { rec?.stop(); } catch (e) {} recOn = false; $("mic")?.classList.remove("on"); }
+function toggleMic() {
+  if (recOn) { stopMic(); return; }
+  try { synth?.cancel(); } catch (e) {}
+  rec = new Rec(); rec.lang = "en-AU"; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onstart = () => { recOn = true; $("mic")?.classList.add("on"); $("heard").textContent = "Ira is listening…"; };
+  rec.onresult = (e) => { const r = e.results[e.results.length - 1]; const text = r[0].transcript; $("heard").textContent = text;
+    if (r.isFinal) { stopMic(); $("heard").textContent = ""; askPip(intent(text), text.trim()); } };
+  rec.onerror = (e) => { stopMic(); $("heard").textContent = e.error === "not-allowed" ? "The microphone is turned off. Tap a button instead!" : (navigator.onLine ? "Ira couldn't hear you. Try again or tap a button." : "Talking needs the internet. Tap a button instead!"); };
+  rec.onend = () => { recOn = false; $("mic")?.classList.remove("on"); };
+  try { rec.start(); } catch (e) { $("heard").textContent = "Ira couldn't hear you. Tap a button instead!"; }
+}
+
+// ================================================================== avatars
+const AV_ANIMALS = ["🦄", "🐱", "🐶", "🐼", "🦊", "🐰", "🐯", "🐸", "🐵", "🐨", "🐧", "🦁", "🐻", "🐹", "🐙", "🦖", "🐬", "🦋"];
+const AV_BGS = ["#ffd6e0", "#fff1b8", "#d6f5e3", "#dfe3ff", "#ffe0c2", "#c9ecff", "#f3d9ff", "#e8e8e8"];
+const AV_ACCS = [{e: "", n: "Nothing", p: 0}, {e: "🎀", n: "Bow", p: 0}, {e: "⭐", n: "Star", p: 0}, {e: "🌸", n: "Flower", p: 20}, {e: "🎩", n: "Top hat", p: 40},
+  {e: "🕶️", n: "Sunglasses", p: 40}, {e: "🎧", n: "Headphones", p: 50}, {e: "🧢", n: "Cap", p: 50}, {e: "👑", n: "Crown", p: 80}, {e: "🪄", n: "Magic wand", p: 100}, {e: "🚀", n: "Rocket pack", p: 150}];
+function avatarHtml(p, size = 32) {
+  const a = p.avatar;
+  if (!a) return `<span class="av" style="background:${p.colour};width:${size}px;height:${size}px;font-size:${Math.round(size * .5)}px">${esc(p.name[0].toUpperCase())}</span>`;
+  return `<span class="avt" style="width:${size}px;height:${size}px;background:${a.bg};font-size:${Math.round(size * .6)}px" aria-hidden="true">${a.a}${a.acc ? `<i style="font-size:${Math.round(size * .4)}px">${a.acc}</i>` : ""}</span>`;
+}
+function avatarScreen(fromNew) {
+  tab("play");
+  const a = P.avatar = P.avatar || {a: pick(AV_ANIMALS), bg: pick(AV_BGS), acc: ""};
+  S.accOwned = S.accOwned || [];
+  $("card").innerHTML = `<div class="start" style="padding-top:8px">
+    <div style="display:flex;justify-content:center">${avatarHtml(P, 130)}</div>
+    <h1 style="margin-top:10px">${fromNew ? `Pick your character, ${esc(P.name)}!` : "My character"}</h1>
+    <h2 class="sec">Animal</h2><div class="avgrid">${AV_ANIMALS.map((x) => `<button type="button" data-ava="${x}" aria-pressed="${a.a === x}">${x}</button>`).join("")}</div>
+    <h2 class="sec">Colour</h2><div class="avgrid">${AV_BGS.map((c) => `<button type="button" data-avb="${c}" aria-pressed="${a.bg === c}" style="background:${c}" aria-label="Colour"></button>`).join("")}</div>
+    <h2 class="sec">Extras</h2><p class="muted" style="margin:0 0 6px">You have ⭐ ${S.points}. Buy an extra once and keep it forever.</p>
+    <div class="avgrid acc">${AV_ACCS.map((x) => { const own = !x.p || S.accOwned.includes(x.e);
+      return `<button type="button" data-avc="${x.e}" aria-pressed="${a.acc === x.e}" ${!own && S.points < x.p ? "disabled" : ""}><span>${x.e || "✖️"}</span><small>${own ? esc(x.n) : "⭐ " + x.p}</small></button>`; }).join("")}</div>
+    <p class="muted" id="avMsg" style="min-height:20px"></p>
+    <button class="go" id="avDone">${fromNew ? "Let's play!" : "Done"}</button></div>`;
+  const redraw = () => { save(); renderTop(); avatarScreen(fromNew); };
+  document.querySelectorAll("[data-ava]").forEach((b) => b.onclick = () => { a.a = b.dataset.ava; tone(700, .08); redraw(); });
+  document.querySelectorAll("[data-avb]").forEach((b) => b.onclick = () => { a.bg = b.dataset.avb; redraw(); });
+  document.querySelectorAll("[data-avc]").forEach((b) => b.onclick = () => { const x = AV_ACCS.find((y) => y.e === b.dataset.avc);
+    if (x.p && !S.accOwned.includes(x.e)) { if (S.points < x.p) return; S.points -= x.p; S.accOwned.push(x.e); tone(880, .2); speak(`You got the ${x.n}!`).catch(() => {}); }
+    a.acc = x.e; redraw(); });
+  $("avDone").onclick = () => { save(); homeScreen(); };
+}
+
+// ================================================================== players
+function whoScreen() {
+  P = null; S = null; cur = null; renderTop();
+  for (const t of ["play", "learn", "house", "parent"]) $("v-" + t).hidden = t !== "play";
+  const list = store.players.map((p) => `<button data-p="${esc(p.id)}">${avatarHtml(p, 64)}${esc(p.name)}<small>Age ${p.age} · ⭐ ${p.S.points}</small></button>`).join("");
+  $("card").innerHTML = `<div class="start" style="padding-bottom:10px"><h1>${store.players.length ? "Who's playing?" : "Welcome!"}</h1>
+    <p>${store.players.length ? "Tap your name to carry on." : "Let's make your player so the quiz knows who you are."}</p></div>
+    <div class="who">${list}<button class="add" id="addP"><span class="av" style="background:#dfe6f3;color:#5a6185">+</span>New player</button></div>
+    <p style="text-align:center;margin:18px 0 0"><a class="linkbtn" href="privacy.html">Privacy & security</a></p>`;
+  document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => choose(b.dataset.p));
+  $("addP").onclick = newPlayerScreen;
+  if (!store.players.length) newPlayerScreen();
+}
+
+function newPlayerScreen() {
+  let age = null;
+  $("card").innerHTML = `<div class="start" style="text-align:left;padding:8px 4px">
+    <h1 style="text-align:left">New player</h1>
+    <label class="lbl" for="pName">What's your name?</label>
+    <input class="namein" id="pName" maxlength="16" autocomplete="off" placeholder="Your name">
+    <span class="lbl">How old are you?</span>
+    <div class="ages" role="group" aria-label="Age">${[4,5,6,7,8,9,10,11,12].map((a) => `<button type="button" data-age="${a}" aria-pressed="false">${a}</button>`).join("")}</div>
+    <p class="muted" id="pErr" style="min-height:22px"></p>
+    <button class="go" id="pGo" style="margin-left:0">Start playing</button>
+    ${store.players.length ? `<button class="linkbtn" id="pBack">Back</button>` : ""}</div>`;
+  document.querySelectorAll("[data-age]").forEach((b) => b.onclick = () => { age = +b.dataset.age; document.querySelectorAll("[data-age]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+  if ($("pBack")) $("pBack").onclick = whoScreen;
+  $("pGo").onclick = () => {
+    const name = $("pName").value.trim().replace(/\s+/g, " ");
+    if (!name) { $("pErr").textContent = "Type your name first."; return; }
+    const same = store.players.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (same) { $("pErr").textContent = `There's already a player called ${same.name} on this device. Add a letter to tell you apart, like ${same.name} S.`; return; }
+    if (!age) { $("pErr").textContent = "Tap how old you are."; return; }
+    const p = {id: "p" + Date.now().toString(36), name, age, colour: AV_COLOURS[store.players.length % AV_COLOURS.length], S: freshState(age)};
+    p.avatar = {a: pick(AV_ANIMALS), bg: pick(AV_BGS), acc: ""};
+    store.players.push(p); saveNow(); choose(p.id); avatarScreen(true);
+  };
+}
+
+function choose(id) {
+  P = store.players.find((p) => p.id === id); if (!P) return whoScreen();
+  S = P.S;
+  // fill in anything older saves are missing
+  const f = freshState(P.age);
+  for (const k of Object.keys(f)) if (S[k] === undefined) S[k] = f[k];
+  S.settings = Object.assign(f.settings, S.settings); S.settings.topics = Object.assign(f.settings.topics, S.settings.topics || {});
+  S.levels = Object.assign(f.levels, S.levels);
+  migrateHouses();
+  store.lastId = id; save(); renderTop(); homeScreen();
+}
+
+// ================================================================== learn
+function drawLearn() {
+  const mine = LESSONS.filter((l) => lessonFits(l) && subjectEnabled(l.subject) && (!l.letters || S.settings.teLetters));
+  const subjects = [...new Set(mine.map((l) => l.subject))];
+  const tricky = allMistakes().length, due = dueMistakes().length;
+  const chip = (l) => { const st = skillStatus(l.id); return `<span class="chip ${st === "mastered" ? "m" : st === "learning" ? "l" : ""}">${st === "mastered" ? "★ " : ""}${esc(l.title)}</span>`; };
+  $("learn").innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div style="width:64px;flex:none">${UNI}</div>
+      <div><h2 class="sec" style="margin:0">Learn with Ira</h2><p class="muted" style="margin:2px 0 0">Short lessons with a trick for each skill. Finish one for 15 bonus stars!</p></div></div>
+    ${tricky ? `<button class="alt" id="lReview" style="margin:14px 0 0">Practise my tricky ones (${due || tricky})</button>` : `<p class="muted" style="margin-top:12px">When you get something wrong, it goes into your tricky ones so you can practise it again later.</p>`}
+    <h2 class="sec">Lessons for you</h2>
+    <div class="lessons">${mine.map((l) => { const done = S.lessonsDone.includes(l.id), st = skillStatus(l.id);
+      return `<button class="lesson ${done ? "done" : ""}" data-lesson="${l.id}"><span class="e" aria-hidden="true">${l.pic}</span><b>${esc(l.title)}</b>
+        <small>${esc(subjInfo(l.subject).name)} · ${st === "mastered" ? "★ Mastered" : done ? "✓ Done" : "New"}</small></button>`; }).join("")}</div>
+    <h2 class="sec">My skills</h2>
+    <div class="legend"><span class="chip">Not started</span><span class="chip l">Learning</span><span class="chip m">★ Mastered</span></div>
+    <div class="skills">${subjects.map((sj) => `<div><h4>${esc(subjInfo(sj).name)}</h4><div class="row">${mine.filter((l) => l.subject === sj).map(chip).join("")}</div></div>`).join("")}</div>
+    <h2 class="sec">My badges</h2>
+    <div class="badges">${BADGES.map((b) => `<div class="badge2 ${S.badges.includes(b.id) ? "" : "off"}"><div class="e">${b.e}</div><small>${esc(b.n)}</small></div>`).join("")}</div>`;
+  if ($("lReview")) $("lReview").onclick = () => startRound("review");
+  document.querySelectorAll("[data-lesson]").forEach((b) => b.onclick = () => { S.paused = null; openLesson(b.dataset.lesson); });
+}
+
+function openLesson(id, i = 0) {
+  const l = lessonById(id); if (!l) return;
+  for (const t of ["play", "learn", "house", "parent"]) { $("v-" + t).hidden = t !== "learn"; $("t-" + t).setAttribute("aria-pressed", t === "learn"); }
+  lockId++;
+  const [pic, text, items] = l.steps[i], last = i === l.steps.length - 1;
+  $("learn").innerHTML = `<span class="badge" style="background:${subjInfo(l.subject).colour}">${esc(subjInfo(l.subject).name)} lesson</span>
+    <h2 class="sec">${esc(l.title)}</h2>
+    <div class="step">${items ? "" : `<div class="pic" aria-hidden="true">${esc(pic)}</div>`}${items ? `<div class="tewords">${items.map((x, j) => `<button type="button" class="teword" data-tw="${j}"><span class="e">${esc(x.digit || (x.letter ? x.te : x.emoji))}</span><b>${esc(x.letter || x.digit ? x.tr : x.tr)}</b><small>${esc(x.letter ? (x.ex ? `as in ${x.ex.tr}, ${x.ex.mean}` : "") : x.digit ? x.en : x.en)}</small><span aria-hidden="true">🔊</span></button>`).join("")}</div>` : `<p>${esc(text)}</p>`}</div>
+    <div class="pdots">${l.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="stepnav">
+      <button class="btn" id="sAgain">🔊 Hear it again</button>
+      ${i > 0 ? `<button class="btn" id="sBack">Back</button>` : ""}
+      <button class="go" id="sNext">${last ? "Let's practise!" : "Next"}</button>
+    </div>
+    <button class="linkbtn" id="sExit" style="display:block;margin:14px auto 0">Leave the lesson</button>`;
+  const teParts = items ? items.flatMap((x) => [{te: x}, x.letter ? (x.ex ? `as in ${x.ex.tr}, ${x.ex.mean}.` : "") : x.digit ? `is ${x.en}.` : `means ${x.en}.`]) : null;
+  if (items) sayAll(i === 1 ? [l.title + ".", ...teParts] : teParts); else speak((i === 0 ? l.title + ". " : "") + text).catch(() => {});
+  $("sAgain").onclick = () => items ? sayAll(teParts) : speak(text).catch(() => {});
+  document.querySelectorAll("[data-tw]").forEach((b) => b.onclick = () => playTe(items[+b.dataset.tw]));
+  if ($("sBack")) $("sBack").onclick = () => openLesson(id, i - 1);
+  $("sNext").onclick = () => last ? startRound("lesson", {lesson: id}) : openLesson(id, i + 1);
+  $("sExit").onclick = () => { if (S.paused) { S.round = S.paused.round; S.session = S.paused.session; S.paused = null; save(); tab("play"); if (S.session && S.session.cur) resume(); else homeScreen(); } else drawLearn(); };
+}
+
+// ================================================================== houses (a portfolio)
+const SHOP = [
+  {id:"sofa",n:"Sofa",e:"🛋️",p:40},{id:"lamp",n:"Lamp",e:"💡",p:20},{id:"tv",n:"TV",e:"📺",p:90},{id:"plant",n:"Plant",e:"🪴",p:20},
+  {id:"piano",n:"Piano",e:"🎹",p:150},{id:"cake",n:"Cake",e:"🎂",p:30},{id:"bed",n:"Bed",e:"🛏️",p:60},{id:"teddy",n:"Teddy",e:"🧸",p:25},
+  {id:"books",n:"Books",e:"📚",p:30},{id:"unicorn",n:"Unicorn",e:"🦄",p:120},{id:"picture",n:"Picture",e:"🖼️",p:35},{id:"telescope",n:"Telescope",e:"🔭",p:180},
+  {id:"guitar",n:"Guitar",e:"🎸",p:80},{id:"paint",n:"Easel",e:"🎨",p:45},{id:"balloons",n:"Balloons",e:"🎈",p:15},{id:"crown",n:"Crown",e:"👑",p:200},
+  {id:"tree",n:"Tree",e:"🌳",p:40},{id:"flowers",n:"Flowers",e:"🌷",p:15},{id:"sunflower",n:"Sunflower",e:"🌻",p:15},{id:"dog",n:"Puppy",e:"🐶",p:150},
+  {id:"cat",n:"Kitten",e:"🐱",p:150},{id:"bunny",n:"Bunny",e:"🐰",p:120},{id:"butterfly",n:"Butterfly",e:"🦋",p:30},{id:"rainbow",n:"Rainbow",e:"🌈",p:250},
+  {id:"rocket",n:"Rocket",e:"🚀",p:400},{id:"boat",n:"Boat",e:"⛵",p:220},
+];
+const shopItem = (id) => SHOP.find((i) => i.id === id);
+const WALLS = [["#fff1b8","Lemon"],["#ffd6e0","Pink"],["#d6f5e3","Mint"],["#dfe3ff","Lilac"],["#ffffff","White"],["#ffe0c2","Peach"]];
+const ROOFS = [["#e0457b","Berry"],["#7b5cff","Purple"],["#1fa6e0","Blue"],["#ff8a1f","Orange"],["#2bb673","Green"],["#5b6470","Slate"]];
+const PAINT_PRICE = 25;
+
+const HOUSES = {
+  cottage: {name: "Cottage", price: 0, slots: [[110,236],[185,236],[260,236],[370,236],[445,236],[100,352],[170,352],[240,352],[300,352],[375,352],[545,356],[600,356],[655,356],[600,250],[585,95]],
+    draw: (h) => `<rect width="680" height="400" fill="#dff3ff"/><circle cx="70" cy="60" r="30" fill="#ffc531"/><rect y="360" width="680" height="40" fill="#8fd46b"/>
+      <polygon points="40,150 270,40 500,150" fill="${h.roof}"/><rect x="60" y="150" width="420" height="215" fill="${h.wall}" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
+      <line x1="60" y1="250" x2="480" y2="250" stroke="rgba(0,0,0,.15)" stroke-width="4"/><line x1="330" y1="150" x2="330" y2="365" stroke="rgba(0,0,0,.12)" stroke-width="4"/>
+      <rect x="432" y="300" width="40" height="65" rx="6" fill="#7b5cff"/><circle cx="464" cy="334" r="3" fill="#ffc531"/>`},
+  beach: {name: "Beach house", price: 300, slots: [[170,212],[250,212],[330,212],[410,212],[170,270],[250,270],[330,270],[410,270],[60,388],[520,390],[600,392],[660,388],[560,330],[600,95]],
+    draw: (h) => `<rect width="680" height="400" fill="#bfe9ff"/><circle cx="600" cy="70" r="30" fill="#ffc531"/>
+      <rect y="300" width="680" height="45" fill="#4fc3f7"/><path d="M0 305 Q 20 296 40 305 T 80 305 T 120 305 T 160 305 T 200 305 T 240 305 T 280 305 T 320 305 T 360 305 T 400 305 T 440 305 T 480 305 T 520 305 T 560 305 T 600 305 T 640 305 T 680 305" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+      <rect y="335" width="680" height="65" fill="#f6dfa4"/>
+      <rect x="140" y="290" width="12" height="70" fill="#a0764a"/><rect x="290" y="290" width="12" height="70" fill="#a0764a"/><rect x="430" y="290" width="12" height="70" fill="#a0764a"/>
+      <rect x="120" y="150" width="340" height="140" fill="${h.wall}" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
+      <rect x="100" y="128" width="380" height="24" rx="4" fill="${h.roof}"/><rect x="110" y="286" width="360" height="10" fill="#c49a6c"/>
+      <line x1="120" y1="230" x2="460" y2="230" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
+      <rect x="640" y="230" width="10" height="130" fill="#a0764a" transform="rotate(8 645 295)"/><path d="M650 230 q-40 -10 -70 15 M650 230 q 30 -20 30 20 M650 230 q -10 -35 -45 -30 M650 230 q 30 -30 50 -15" stroke="#2bb673" stroke-width="12" fill="none" stroke-linecap="round"/>`},
+  tree: {name: "Treehouse", price: 500, slots: [[240,218],[305,218],[375,218],[440,218],[220,95],[460,95],[560,180],[80,388],[180,388],[500,388],[590,388],[650,388]],
+    draw: (h) => `<rect width="680" height="400" fill="#d8f1ff"/><rect y="365" width="680" height="35" fill="#8fd46b"/>
+      <circle cx="230" cy="90" r="70" fill="#4caf50"/><circle cx="340" cy="60" r="80" fill="#5cbf60"/><circle cx="450" cy="90" r="70" fill="#4caf50"/>
+      <rect x="305" y="120" width="70" height="250" fill="#8d5a33"/><path d="M375 200 Q 470 170 560 190" stroke="#8d5a33" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <rect x="180" y="232" width="320" height="14" fill="#a0764a"/>
+      <rect x="200" y="150" width="280" height="84" fill="${h.wall}" stroke="rgba(0,0,0,.12)" stroke-width="3"/>
+      <polygon points="188,152 340,96 492,152" fill="${h.roof}"/>
+      <g stroke="#a0764a" stroke-width="5"><line x1="200" y1="246" x2="200" y2="365"/><line x1="230" y1="246" x2="230" y2="365"/>
+      <line x1="200" y1="270" x2="230" y2="270"/><line x1="200" y1="300" x2="230" y2="300"/><line x1="200" y1="330" x2="230" y2="330"/></g>`},
+  castle: {name: "Castle", price: 900, slots: [[215,350],[285,350],[395,350],[465,350],[220,262],[300,262],[380,262],[460,262],[140,240],[540,240],[620,388],[665,388],[40,388],[610,90]],
+    draw: (h) => `<rect width="680" height="400" fill="#e3f2ff"/><rect y="362" width="680" height="38" fill="#8fd46b"/>
+      <rect x="150" y="170" width="380" height="195" fill="${h.wall}" stroke="rgba(0,0,0,.15)" stroke-width="3"/>
+      ${Array.from({length: 10}, (_, i) => `<rect x="${152 + i * 38}" y="150" width="22" height="22" fill="${h.wall}" stroke="rgba(0,0,0,.15)" stroke-width="2"/>`).join("")}
+      <rect x="100" y="110" width="80" height="255" fill="${h.wall}" stroke="rgba(0,0,0,.15)" stroke-width="3"/><rect x="500" y="110" width="80" height="255" fill="${h.wall}" stroke="rgba(0,0,0,.15)" stroke-width="3"/>
+      <polygon points="92,112 140,40 188,112" fill="${h.roof}"/><polygon points="492,112 540,40 588,112" fill="${h.roof}"/>
+      <line x1="140" y1="40" x2="140" y2="15" stroke="#5b6470" stroke-width="3"/><path d="M140 15 L162 22 L140 30 Z" fill="${h.roof}"/>
+      <line x1="540" y1="40" x2="540" y2="15" stroke="#5b6470" stroke-width="3"/><path d="M540 15 L562 22 L540 30 Z" fill="${h.roof}"/>
+      <path d="M310 365 L310 315 A30 30 0 0 1 370 315 L370 365 Z" fill="#7b5cff"/><line x1="150" y1="285" x2="530" y2="285" stroke="rgba(0,0,0,.1)" stroke-width="3"/>`},
+  moon: {name: "Moon base", price: 1500, slots: [[200,335],[270,335],[340,335],[410,335],[480,335],[250,255],[340,232],[430,255],[300,180],[380,180],[60,388],[590,388],[655,388],[600,90]],
+    draw: (h) => `<rect width="680" height="400" fill="#1b1f4b"/>
+      ${Array.from({length: 40}, (_, i) => `<circle cx="${(i * 97) % 680}" cy="${(i * 53) % 300}" r="${i % 3 ? 1.3 : 2.2}" fill="#fff" opacity=".8"/>`).join("")}
+      <circle cx="90" cy="80" r="36" fill="#4fc3f7"/><path d="M70 70 q15 -10 25 5 q10 15 -5 25" fill="#2bb673"/>
+      <rect y="345" width="680" height="55" fill="#c9c9d6"/><ellipse cx="560" cy="375" rx="30" ry="8" fill="#b0b0c0"/><ellipse cx="120" cy="385" rx="22" ry="6" fill="#b0b0c0"/>
+      <path d="M120 350 A220 200 0 0 1 560 350 Z" fill="${h.wall}" opacity=".95" stroke="#fff" stroke-width="4"/>
+      <path d="M150 350 A190 170 0 0 1 530 350" fill="none" stroke="${h.roof}" stroke-width="6" opacity=".7"/>
+      <line x1="340" y1="150" x2="340" y2="120" stroke="#fff" stroke-width="3"/><circle cx="340" cy="116" r="6" fill="${h.roof}"/>`},
+};
+const HOUSE_ORDER = ["cottage", "beach", "tree", "castle", "moon"];
+
+function migrateHouses() {
+  if (!S.houses) {
+    const h = {type: "cottage", wall: S.wall || "#fff1b8", roof: S.roof || "#e0457b", slots: {}};
+    S.inventory = {}; (S.owned || []).forEach((id, i) => { S.inventory[id] = (S.inventory[id] || 0) + 1; if (i < HOUSES.cottage.slots.length) h.slots[i] = id; });
+    S.houses = [h]; S.active = 0; S.paints = [...new Set([h.wall, h.roof, "#fff1b8", "#e0457b"])];
+  }
+  if (S.active == null || !S.houses[S.active]) S.active = 0;
+}
+const houseNow = () => S.houses[S.active];
+const placedCount = (id) => S.houses.reduce((n, h) => n + Object.values(h.slots).filter((x) => x === id).length, 0);
+const storedCount = (id) => (S.inventory[id] || 0) - placedCount(id);
+const itemsTotal = () => Object.values(S.inventory).reduce((a, b) => a + b, 0);
+const portfolioWorth = () => S.houses.reduce((n, h) => n + HOUSES[h.type].price, 0) + Object.entries(S.inventory).reduce((n, [id, c]) => n + (shopItem(id)?.p || 0) * c, 0);
+function firstEmpty(h) { const n = HOUSES[h.type].slots.length; for (let i = 0; i < n; i++) if (!h.slots[i]) return i; return -1; }
+
+function houseSvg(h, decorate, label) {
+  const T = HOUSES[h.type];
+  const slots = T.slots.map(([x, y], i) => {
+    const it = h.slots[i] && shopItem(h.slots[i]);
+    if (it) return `<g data-slot="${i}" style="cursor:${decorate ? "pointer" : "default"}"><circle cx="${x}" cy="${y - 14}" r="28" fill="${decorate ? "rgba(255,255,255,.35)" : "transparent"}"/>
+      <text x="${x}" y="${y}" font-size="${it.id === "rainbow" ? 64 : 40}" text-anchor="middle">${it.e}</text></g>`;
+    return decorate ? `<g data-slot="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y - 14}" r="22" fill="rgba(255,255,255,.75)" stroke="#e0457b" stroke-width="3" stroke-dasharray="6 5"/>
+      <text x="${x}" y="${y - 5}" font-size="26" font-weight="700" fill="#e0457b" text-anchor="middle">+</text></g>` : "";
+  }).join("");
+  return `<svg viewBox="0 0 680 400" role="img" aria-label="${esc(label || T.name)}">${T.draw(h)}${slots}</svg>`;
+}
+
+let decorating = false, pickSlot = null;
+function drawHouse() {
+  migrateHouses();
+  const h = houseNow(), T = HOUSES[h.type], ownedTypes = S.houses.map((x) => x.type);
+  const stored = SHOP.filter((i) => storedCount(i.id) > 0);
+  const placedHere = Object.keys(h.slots).length;
+  const strip = HOUSE_ORDER.map((type) => {
+    const idx = S.houses.findIndex((x) => x.type === type), T2 = HOUSES[type];
+    if (idx >= 0) return `<button class="hcard ${idx === S.active ? "on" : ""}" data-go="${idx}">${houseSvg(S.houses[idx], false)}<b>${esc(T2.name)}</b><small>${Object.keys(S.houses[idx].slots).length} things</small></button>`;
+    return `<button class="hcard locked" data-buyhouse="${type}" ${S.points < T2.price ? "aria-disabled=true" : ""}>${houseSvg({type, wall: "#eeeeee", roof: "#bbbbbb", slots: {}}, false)}<b>${esc(T2.name)}</b><small>${S.points >= T2.price ? "Buy for" : "Save up"} ⭐ ${T2.price}</small></button>`;
+  }).join("");
+  const shop = SHOP.map((i) => `<button class="item" data-buy="${i.id}" ${S.points < i.p ? "disabled" : ""}><div class="e">${i.e}</div><div class="n">${i.n}</div><div class="p">⭐ ${i.p}</div>${S.inventory[i.id] ? `<div class="have">You have ${S.inventory[i.id]}</div>` : ""}</button>`).join("");
+  const paints = (list, part) => list.map(([c, n]) => { const own = S.paints.includes(c), on = h[part] === c;
+    return `<button class="item ${on ? "own" : ""}" data-paint="${part}:${c}" ${!own && S.points < PAINT_PRICE ? "disabled" : ""}><div class="e"><span class="sw" style="background:${c};width:34px;height:34px"></span></div><div class="n">${n}</div><div class="p">${on ? "Using" : own ? "Free" : "⭐ " + PAINT_PRICE}</div></button>`; }).join("");
+  $("v-house").innerHTML = `
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px">
+      <h2 class="sec" style="margin:0">${esc(P.name)}'s ${esc(T.name.toLowerCase())}</h2>
+      <span class="muted">Portfolio worth ⭐ ${portfolioWorth().toLocaleString("en-AU")} · ${S.houses.length} of ${HOUSE_ORDER.length} homes</span></div>
+    <div class="house" style="margin-top:8px">${houseSvg(h, decorating, `${P.name}'s ${T.name}`)}</div>
+    ${decorating ? `<p class="muted" style="text-align:center;margin:6px 0 0">Tap a <b>+</b> to put something there. Tap a thing to put it away.</p>`
+      : !placedHere ? `<p class="muted" style="text-align:center;margin:6px 0 0">${stored.length ? "Tap Decorate to put your things in this home." : "This home is empty. Win stars and buy something!"}</p>` : ""}
+    <div class="stepnav" style="margin-top:12px">
+      <button class="go" id="decor">${decorating ? "Done decorating" : "Decorate"}</button>
+      ${placedHere ? `<button class="btn" id="clearHouse">Put everything away</button>` : ""}
+    </div>
+  </div>
+  <h2 class="sec">My homes</h2><div class="hstrip">${strip}</div>
+  ${stored.length ? `<h2 class="sec">My things not in a home</h2><p class="muted" style="margin:0">Tap one to put it in this home.</p>
+    <div class="shop">${stored.map((i) => `<button class="item" data-place="${i.id}"><div class="e">${i.e}</div><div class="n">${i.n}</div><div class="have">${storedCount(i.id)} spare</div></button>`).join("")}</div>` : ""}
+  <h2 class="sec">Paint this home</h2><p class="muted" style="margin:0">Buy a colour once and use it on any home for free.</p>
+  <div class="shop">${paints(WALLS, "wall")}</div><div class="shop">${paints(ROOFS, "roof")}</div>
+  <h2 class="sec">Shop</h2><p class="muted" style="margin:0">You have ⭐ ${S.points}. You can buy more than one of anything!</p>
+  <div class="shop">${shop}</div>`;
+
+  $("decor").onclick = () => { decorating = !decorating; drawHouse(); };
+  if ($("clearHouse")) { let armed = false; $("clearHouse").onclick = (e) => { if (!armed) { armed = true; e.target.textContent = "Tap again to clear this home"; return; } h.slots = {}; save(); decorating = true; drawHouse(); speak("All put away. Let's redesign!").catch(() => {}); }; }
+  document.querySelectorAll("#v-house .house [data-slot]").forEach((g) => g.onclick = () => {
+    if (!decorating) return; const i = +g.dataset.slot;
+    if (h.slots[i]) { delete h.slots[i]; save(); drawHouse(); return; }
+    openPicker(i);
+  });
+  document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { S.active = +b.dataset.go; decorating = false; save(); drawHouse(); });
+  document.querySelectorAll("[data-buyhouse]").forEach((b) => b.onclick = () => { const type = b.dataset.buyhouse, T2 = HOUSES[type];
+    if (S.points < T2.price) { speak(`You need ${T2.price - S.points} more stars for the ${T2.name}. Keep playing!`).catch(() => {}); b.querySelector("small").textContent = `Need ${T2.price - S.points} more ⭐`; return; }
+    S.points -= T2.price; S.houses.push({type, wall: WALLS[0][0], roof: ROOFS[0][0], slots: {}}); S.active = S.houses.length - 1; decorating = true;
+    checkBadges(); save(); renderTop(); drawHouse(); sndFanfare(); confetti(); speak(`You bought a ${T2.name}! Let's decorate it.`).catch(() => {}); });
+  document.querySelectorAll("[data-place]").forEach((b) => b.onclick = () => { const i = firstEmpty(h);
+    if (i < 0) { speak("This home is full! Put something away first.").catch(() => {}); return; }
+    h.slots[i] = b.dataset.place; save(); drawHouse(); });
+  document.querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => { const it = shopItem(b.dataset.buy); if (S.points < it.p) return;
+    S.points -= it.p; S.inventory[it.id] = (S.inventory[it.id] || 0) + 1; const i = firstEmpty(h); if (i >= 0) h.slots[i] = it.id;
+    checkBadges(); save(); renderTop(); drawHouse(); tone(880, .2); speak(`You bought a ${it.n}!${i < 0 ? " Your home is full, so it's in your things." : ""}`).catch(() => {}); });
+  document.querySelectorAll("[data-paint]").forEach((b) => b.onclick = () => { const [part, c] = b.dataset.paint.split(":");
+    if (h[part] === c) return; if (!S.paints.includes(c)) { if (S.points < PAINT_PRICE) return; S.points -= PAINT_PRICE; S.paints.push(c); }
+    h[part] = c; save(); renderTop(); drawHouse(); });
+}
+
+function openPicker(slot) {
+  const h = houseNow(), stored = SHOP.filter((i) => storedCount(i.id) > 0);
+  const box = document.createElement("div"); box.className = "pip"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Choose something to place");
+  box.innerHTML = `<div class="piphead"><h3>What goes here?</h3><button id="pkClose" aria-label="Close">✕</button></div>
+    ${stored.length ? `<div class="shop">${stored.map((i) => `<button class="item" data-pick="${i.id}"><div class="e">${i.e}</div><div class="n">${i.n}</div><div class="have">${storedCount(i.id)} spare</div></button>`).join("")}</div>`
+      : `<p class="muted">All your things are already in your homes. Buy something new in the shop, or put something away first.</p>`}`;
+  document.body.append(box);
+  $("pkClose").onclick = () => box.remove();
+  box.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { h.slots[slot] = b.dataset.pick; save(); box.remove(); drawHouse(); });
+}
+
+// ================================================================== grown-ups
+let gate = null;
+function drawParent(open) {
+  if (!open) {
+    const a = rnd(6, 9), b = rnd(6, 9); gate = a * b;
+    $("parent").innerHTML = `<h2 class="sec" style="margin-top:0">For grown-ups</h2><p class="muted">Answer to open the settings: what is ${a} × ${b}?</p>
+      <form class="form" id="gateForm"><div class="row2"><input id="gateIn" inputmode="numeric" autocomplete="off" aria-label="Answer"><button class="btn primary">Open</button></div></form>`;
+    $("gateForm").onsubmit = (e) => { e.preventDefault(); if (+$("gateIn").value === gate) drawParent(true); else $("gateIn").value = ""; };
+    return;
+  }
+  const acc = S.stats.asked ? Math.round(100 * S.stats.first / S.stats.asked) : 0;
+  const keys = ["math", "spell", "telugu", ...Object.keys(TOPICS)];
+  $("parent").innerHTML = `<h2 class="sec" style="margin-top:0">${esc(P.name)}'s progress</h2>
+    <p class="muted" style="margin:0">${S.stats.asked} questions, ${acc}% right first time · ⭐ ${S.points} stars · ${S.houses.length} homes · ${itemsTotal()} things · portfolio worth ⭐ ${portfolioWorth()}</p>
+    <p class="muted" style="margin:4px 0 0">${S.rounds} rounds · ${Object.keys(S.days).length} days played · ${S.days[todayKey()] || 0} rounds today · ${S.lessonsDone.length} lessons done ·
+      ${Object.keys(S.skills).filter((k) => skillStatus(k) === "mastered").length} skills mastered · ${allMistakes().length} tricky ones to practise · ${S.badges.length} badges</p>
+    ${(() => { const weak = Object.entries(S.skills).filter(([, v]) => v.w >= 2 && v.r / (v.r + v.w) < 0.6).map(([k]) => lessonById(k)?.title).filter(Boolean);
+      return weak.length ? `<p class="muted" style="margin:4px 0 0"><b>Finding these tricky:</b> ${esc(weak.join(", "))}</p>` : ""; })()}
+    <h2 class="sec">Age</h2>
+    <div class="row2"><select id="pAge" class="btn">${[4,5,6,7,8,9,10,11,12].map((a) => `<option ${P.age === a ? "selected" : ""}>${a}</option>`).join("")}</select>
+      <button class="btn" id="fitAge">Set all levels to match age</button></div>
+    <h2 class="sec">Topics</h2>
+    <div class="topicgrid">${keys.map((k) => `<label><input type="checkbox" data-topic="${k}" ${S.settings.topics[k] !== false ? "checked" : ""}> ${esc(info(k).name)}</label>`).join("")}</div>
+    <p class="note" style="margin-top:6px">Chemistry and history questions start at age 9 and 7. Levels go from 1 (age 5) to 12 (age 12) and move up or down as they play.</p>
+    <h2 class="sec">Levels</h2>
+    <div class="lvgrid">${keys.map((k) => `<label>${esc(info(k).name)}<select data-lv="${k}">${Array.from({length: 12}, (_, i) => `<option ${S.levels[k] === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label>`).join("")}</div>
+    <h2 class="sec">Settings</h2>
+    <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="setRead" ${S.settings.read ? "checked" : ""}> Read questions aloud</label>
+    <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="setSnd" ${S.settings.sounds !== false ? "checked" : ""}> Sounds and confetti</label>
+    <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="setPip" ${S.settings.pip !== false ? "checked" : ""}> Show the Help button (Ira the unicorn)</label>
+    <h2 class="sec">Add your own question</h2>
+    <form class="form" id="addQ">
+      <div class="row2"><label>Topic<select id="qTopic">${Object.keys(TOPICS).map((t) => `<option value="${t}">${esc(TOPICS[t].name)}</option>`).join("")}</select></label>
+        <label>Age<select id="qAge"><option value="5">5–6</option><option value="7">7–8</option><option value="9">9–10</option><option value="11">11–12</option></select></label></div>
+      <label>Question<input id="qQ" required></label>
+      <label>Right answer<input id="qA" required></label>
+      <div class="row2"><label>Wrong answer 1<input id="qW1" required></label><label>Wrong answer 2<input id="qW2" required></label></div>
+      <label>Wrong answer 3<input id="qW3" required></label>
+      <label>Tip if they get it wrong<input id="qWhy" placeholder="A short explanation"></label>
+      <div><button class="btn primary">Add question</button></div>
+    </form>
+    <div class="list">${S.custom.map((q, i) => `<div><span><b>${esc(info(q.topic).name)}:</b> ${esc(q.q)}</span><button class="btn" data-del="${i}">Remove</button></div>`).join("")}</div>
+    <h2 class="sec">What ${esc(P.name)} asked Ira the unicorn</h2>
+    <div class="list">${(S.pipLog || []).length ? [...S.pipLog].reverse().slice(0, 12).map((l) => `<div><span>${esc(l.q)}</span><span class="muted" style="white-space:nowrap">${esc(new Date(l.t).toLocaleString("en-AU", {weekday: "short", hour: "numeric", minute: "2-digit"}))}</span></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</div>
+    <h2 class="sec">Telugu</h2>
+    <p class="muted" style="margin:0 0 6px">Turn on <b>Telugu</b> in Topics above. It's listening first: children hear a word and pick the picture, or see a picture and pick the word, written the way it sounds. No reading of Telugu script is needed.</p>
+    <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="setTeL" ${S.settings.teLetters ? "checked" : ""}> Also teach Telugu letters and number shapes (for children ready to read)</label>
+    <h3 style="margin:14px 0 4px;font:600 17px Fredoka,sans-serif">Record your family's voice</h3>
+    <p class="muted" style="margin:0">${teVoice ? "This device has a Telugu voice, but your own voice is even better." : "This device has no Telugu voice, so until a word is recorded it's read out using its English spelling (like \"pilli\")."}
+      Tap <b>Record</b>, say the word clearly, then tap <b>Stop</b>. Recordings stay on this device only and aren't included in backups.</p>
+    <p class="muted" id="recMsg" style="min-height:20px;margin:4px 0 0"></p>
+    ${Object.keys(TE_NAMES).filter((sk) => !TE_LETTER_SKILLS.includes(sk) || S.settings.teLetters).map((sk) => { const items = TE_ITEMS[sk]; const done = items.filter((x) => recSet.has(x.key)).length;
+      return `<details class="recg"><summary>${esc(TE_NAMES[sk])} · ${done} of ${items.length} recorded</summary><div class="reclist">${items.map((x) => `<div class="recrow"><span class="w">${esc(x.te)} · ${esc(x.tr)} <small>${esc(x.letter ? "" : x.en)}</small></span>
+        <span class="b"><button type="button" class="rec" data-rec="${esc(x.key)}">Record</button>${recSet.has(x.key) ? `<button type="button" data-play="${esc(x.key)}">▶</button><button type="button" data-rdel="${esc(x.key)}" aria-label="Delete recording">✕</button>` : ""}</span></div>`).join("")}</div></details>`; }).join("")}
+    <h2 class="sec">Backup and restore</h2>
+    <p class="muted" style="margin:0 0 8px">Progress is saved only on this device. Make a backup to move to a new address or device, or to keep it safe. A backup includes every player on this device (names, ages and progress), so keep it private.</p>
+    <button class="btn primary" id="bkMake" type="button">Make a backup</button>
+    <div id="bkOut" hidden style="margin-top:10px">
+      <textarea id="bkCode" readonly rows="4" style="width:100%;font:13px ui-monospace,monospace;padding:10px;border:2px solid var(--line);border-radius:12px"></textarea>
+      <div class="row2" style="margin-top:8px"><button class="btn" id="bkCopy" type="button">Copy backup code</button><button class="btn" id="bkFile" type="button">Save as a file</button></div>
+      <p class="muted" id="bkMsg" style="min-height:20px;margin:6px 0 0"></p>
+    </div>
+    <h3 style="margin:16px 0 6px;font:600 17px Fredoka,sans-serif">Restore from a backup</h3>
+    <textarea id="rsCode" rows="3" placeholder="Paste a backup code here" style="width:100%;font:13px ui-monospace,monospace;padding:10px;border:2px solid var(--line);border-radius:12px"></textarea>
+    <div class="row2" style="margin-top:8px"><label class="btn" style="text-align:center;cursor:pointer">Choose a backup file<input type="file" id="rsFile" accept=".json,.txt,application/json,text/plain" hidden></label>
+      <button class="btn primary" id="rsGo" type="button">Restore</button></div>
+    <p class="muted" id="rsMsg" style="min-height:20px;margin:6px 0 0"></p>
+    <p class="note"><a href="privacy.html">Privacy & security</a></p>
+    <h2 class="sec">Start over</h2>
+    <div class="row2"><button class="btn" id="reset">Reset ${esc(P.name)}'s stars, levels and homes</button><button class="btn" id="removeP">Remove ${esc(P.name)} from this device</button></div>
+    <p class="note">Everything is saved on this device only. Ira the unicorn gives step-by-step hints and never the answer; using two or more hints halves the stars for that question.</p>`;
+  $("pAge").onchange = (e) => { P.age = +e.target.value; save(); };
+  $("fitAge").onclick = () => { const L = startLevel(P.age); for (const k of keys) if (k !== "telugu") S.levels[k] = L; save(); drawParent(true); };
+  document.querySelectorAll("[data-topic]").forEach((c) => c.onchange = () => { S.settings.topics[c.dataset.topic] = c.checked; S.session = null; save(); });
+  document.querySelectorAll("[data-lv]").forEach((s) => s.onchange = () => { S.levels[s.dataset.lv] = +s.value; save(); });
+  $("setRead").onchange = (e) => { S.settings.read = e.target.checked; save(); };
+  $("setPip").onchange = (e) => { S.settings.pip = e.target.checked; save(); };
+  $("setSnd").onchange = (e) => { S.settings.sounds = e.target.checked; save(); };
+  $("addQ").onsubmit = (e) => { e.preventDefault(); const v = (id) => $(id).value.trim();
+    S.custom.push({topic: v("qTopic"), age: +v("qAge"), d: 2, q: v("qQ"), a: v("qA"), w: [v("qW1"), v("qW2"), v("qW3")], why: v("qWhy") || `The answer is ${v("qA")}.`}); save(); drawParent(true); };
+  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { S.custom.splice(+b.dataset.del, 1); save(); drawParent(true); });
+  wireBackup(); wireRecorder();
+  $("setTeL").onchange = (e) => { S.settings.teLetters = e.target.checked; save(); drawParent(true); };
+  const twice = (btn, label, fn) => { let armed = false; btn.onclick = () => { if (!armed) { armed = true; btn.textContent = label; return; } fn(); }; };
+  twice($("reset"), "Tap again to reset", () => { const keep = {custom: S.custom, settings: S.settings, pipLog: S.pipLog}; P.S = S = Object.assign(freshState(P.age), keep); migrateHouses(); save(); renderTop(); drawParent(true); });
+  twice($("removeP"), `Tap again to remove ${P.name}`, () => { store.players = store.players.filter((p) => p !== P); if (store.lastId === P.id) store.lastId = null; saveNow(); whoScreen(); });
+}
+
+// ================================================================== recorder for Telugu words
+let mediaRec = null, recKey = null;
+function wireRecorder() {
+  const msg = (t) => { if ($("recMsg")) $("recMsg").textContent = t; };
+  document.querySelectorAll("[data-play]").forEach((b) => b.onclick = async () => { const blob = await audioGet(b.dataset.play).catch(() => null); if (blob) playBlob(blob); });
+  document.querySelectorAll("[data-rdel]").forEach((b) => b.onclick = async () => { await audioDel(b.dataset.rdel).catch(() => {}); recSet.delete(b.dataset.rdel); reopen(b); });
+  const reopen = (b) => { const open = [...document.querySelectorAll("details.recg")].map((d) => d.open); drawParent(true); document.querySelectorAll("details.recg").forEach((d, i) => d.open = !!open[i]); };
+  document.querySelectorAll("[data-rec]").forEach((b) => b.onclick = async () => {
+    if (mediaRec && mediaRec.state === "recording") { if (recKey === b.dataset.rec) mediaRec.stop(); return; }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { msg("This browser can't record audio. Try Safari on the iPad, or Chrome."); return; }
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { msg("Microphone access was blocked. Allow it in the browser settings to record."); return; }
+    const chunks = []; recKey = b.dataset.rec;
+    try { mediaRec = new MediaRecorder(stream); } catch (e) { msg("Recording isn't supported here."); stream.getTracks().forEach((t) => t.stop()); return; }
+    mediaRec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    mediaRec.onstop = async () => { stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(chunks, {type: mediaRec.mimeType || "audio/mp4"});
+      if (blob.size < 500) { msg("That was too short. Try again."); return; }
+      try { await audioPut(recKey, blob); recSet.add(recKey); msg("Saved! Tap ▶ to listen."); playBlob(blob); reopen(b); } catch (e) { msg("Couldn't save the recording on this device."); } };
+    mediaRec.start(); b.textContent = "Stop"; b.classList.add("on"); msg("Recording… say the word, then tap Stop.");
+    setTimeout(() => { if (mediaRec && mediaRec.state === "recording" && recKey === b.dataset.rec) mediaRec.stop(); }, 6000);
+  });
+}
+
+// ================================================================== backup & restore
+const BK_PREFIX = "KQH1:";
+function makeBackup() {
+  saveNow();
+  const json = JSON.stringify({app: "kids-quiz-house", v: 1, made: new Date().toISOString(), players: store.players});
+  return BK_PREFIX + btoa(unescape(encodeURIComponent(json)));
+}
+function readBackup(text) {
+  text = String(text || "").trim();
+  let json = text;
+  if (text.startsWith(BK_PREFIX)) json = decodeURIComponent(escape(atob(text.slice(BK_PREFIX.length).replace(/\s+/g, ""))));
+  const d = JSON.parse(json);
+  if (!d || d.app !== "kids-quiz-house" || !Array.isArray(d.players)) throw new Error("not a backup");
+  for (const p of d.players) if (!p || typeof p.id !== "string" || typeof p.name !== "string" || typeof p.age !== "number" || !p.S || typeof p.S !== "object") throw new Error("bad player");
+  return d;
+}
+function wireBackup() {
+  $("bkMake").onclick = () => { $("bkCode").value = makeBackup(); $("bkOut").hidden = false; $("bkMsg").textContent = `Backup made: ${store.players.length} player${store.players.length === 1 ? "" : "s"}.`; };
+  $("bkCopy").onclick = async () => { const t = $("bkCode");
+    try { await navigator.clipboard.writeText(t.value); $("bkMsg").textContent = "Copied! Paste it somewhere safe, like a note or a message to yourself."; }
+    catch (e) { t.focus(); t.select(); $("bkMsg").textContent = "Select the code above and copy it."; } };
+  $("bkFile").onclick = () => { try {
+      const blob = new Blob([$("bkCode").value], {type: "text/plain"}), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `kids-quiz-house-backup-${todayKey()}.txt`; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); $("bkMsg").textContent = "Saved. On an iPad it goes to the Files app (Downloads).";
+    } catch (e) { $("bkMsg").textContent = "Couldn't save a file here. Use Copy instead."; } };
+  $("rsFile").onchange = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 5e6) { $("rsMsg").textContent = "That file is too big to be a backup."; return; }
+    $("rsCode").value = await f.text(); $("rsMsg").textContent = "Backup loaded. Tap Restore."; };
+  let pending = null;
+  $("rsGo").onclick = () => {
+    let d; try { d = readBackup($("rsCode").value); } catch (e) { $("rsMsg").textContent = "That doesn't look like a Kids Quiz House backup. Check you copied the whole code."; pending = null; return; }
+    const names = d.players.map((p) => p.name).join(", ");
+    const clash = d.players.filter((p) => store.players.some((x) => x.id === p.id)).map((p) => p.name);
+    if (pending !== $("rsCode").value) { pending = $("rsCode").value;
+      $("rsMsg").textContent = `This backup has: ${names}.${clash.length ? ` ${clash.join(", ")} will be replaced by the backup copy.` : ""} Tap Restore again to confirm.`; return; }
+    for (const p of d.players) { const i = store.players.findIndex((x) => x.id === p.id); if (i >= 0) store.players[i] = p; else store.players.push(p); }
+    pending = null; saveNow(); $("rsMsg").textContent = "Restored!";
+    setTimeout(() => { const keep = store.players.find((x) => P && x.id === P.id); keep ? choose(keep.id) : whoScreen(); }, 600);
+  };
+}
+
+// ================================================================== tabs + boot
+function tab(name) {
+  for (const t of ["play", "learn", "house", "parent"]) { $("v-" + t).hidden = t !== name; $("t-" + t).setAttribute("aria-pressed", t === name); }
+  if (name !== "play") { lockId++; try { synth?.cancel(); } catch (e) {} }
+  if (name === "house") drawHouse();
+  if (name === "learn") drawLearn();
+  if (name === "parent") drawParent(false);
+}
+$("t-play").onclick = () => { tab("play"); homeScreen(); };
+$("t-house").onclick = () => tab("house");
+$("t-learn").onclick = () => tab("learn");
+$("t-parent").onclick = () => tab("parent");
+$("playerChip").onclick = whoScreen;
+
+// offline support: keep a copy of the game on this device
+if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") {
+  try { navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch (e) {}
+}
+const netState = () => { $("offline").hidden = navigator.onLine; };
+addEventListener("online", netState); addEventListener("offline", netState); netState();
+
+loadRecSet();
+load();
+if (store.lastId && store.players.some((p) => p.id === store.lastId)) choose(store.lastId); else whoScreen();
+}
+</script>
+</body>
+</html>
