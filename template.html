@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Energy</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s-house: #257de0; --s-solar: #f47230; --s-battery: #00b894; --s-sell: #008a17;
+  --credit: #257de0; --cost: #ec4647; --good-text: #006c10;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s-house: #338ced; --s-solar: #e76624; --s-battery: #00a888; --s-sell: #0aac23;
+    --credit: #338ced; --cost: #eb6263; --good-text: #53c556;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --s-house: #338ced; --s-solar: #e76624; --s-battery: #00a888; --s-sell: #0aac23;
+  --credit: #338ced; --cost: #eb6263; --good-text: #53c556;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 20px; }
+h1 { font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 17px; margin: 32px 0 12px; }
+.muted { color: var(--ink-2); font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.tile { padding: 14px 16px; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .value { font-size: 26px; font-weight: 600; margin-top: 2px; }
+.tile .sub { color: var(--ink-2); font-size: 12px; margin-top: 2px; }
+.tile.hero .value { font-size: 32px; }
+.credit { color: var(--good-text); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.card { padding: 14px 16px 10px; }
+.card h3 { font-size: 14px; margin: 0 0 2px; }
+.card .muted { margin-bottom: 8px; }
+.chart { position: relative; height: 240px; }
+.chart.tall { height: 280px; }
+.days { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.days button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+.days button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.stack { display: grid; gap: 12px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+.empty { color: var(--ink-2); padding: 40px 0; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Home Energy</h1>
+    <span class="muted" id="updated"></span>
+  </header>
+
+  <section>
+    <div class="muted" id="tilesDay" style="margin-bottom:8px"></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <h2>Last 7 days</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Net bill per day</h3>
+      <div class="muted">Below zero means Amber paid you</div>
+      <div class="chart"><canvas id="billChart" aria-label="Net bill per day"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Solar made vs house used</h3>
+      <div class="muted">kWh per day</div>
+      <div class="chart"><canvas id="energyChart" aria-label="Solar and house use per day"></canvas></div>
+    </div>
+  </div>
+
+  <h2>Day detail</h2>
+  <div class="days" id="dayButtons" role="group" aria-label="Choose a day"></div>
+  <div class="stack">
+    <div class="card">
+      <h3>Power flows</h3>
+      <div class="muted">kW · battery above zero is charging, below zero is discharging</div>
+      <div class="chart tall"><canvas id="powerChart" aria-label="Power flows"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Battery charge level</h3>
+        <div class="muted">%</div>
+        <div class="chart"><canvas id="socChart" aria-label="Battery charge level"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Amber prices</h3>
+        <div class="muted">c/kWh, half-hourly</div>
+        <div class="chart"><canvas id="priceChart" aria-label="Amber prices"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Daily table</h2>
+  <div class="card table-wrap"><table id="table"></table></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const DATA = __DATA__;
+
+const $ = (id) => document.getElementById(id);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const money = (v) => v == null ? "–" : (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(2);
+const fmt = (v, u = "") => v == null ? "–" : v.toFixed(1) + u;
+const dayName = (iso, long) => new Date(iso + "T12:00:00").toLocaleDateString("en-AU",
+  long ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "short", day: "numeric" });
+
+$("updated").textContent = "Updated " + DATA.updated;
+
+const days = DATA.days;
+const full = days.filter((d) => d.date !== DATA.today);
+
+// ---- tiles: latest day that has a bill
+const latest = [...full].reverse().find((d) => d.totals.net != null) || full[full.length - 1];
+function tile(label, value, sub, cls = "") {
+  const el = document.createElement("div");
+  el.className = "tile " + cls;
+  const l = document.createElement("div"); l.className = "label"; l.textContent = label;
+  const v = document.createElement("div"); v.className = "value"; v.textContent = value;
+  el.append(l, v);
+  if (sub) { const s = document.createElement("div"); s.className = "sub"; s.textContent = sub; el.append(s); }
+  return el;
+}
+if (latest) {
+  const t = latest.totals;
+  $("tilesDay").textContent = dayName(latest.date, true);
+  const net = t.net;
+  const netTile = tile("Net bill", net == null ? "–" : money(Math.abs(net)),
+    net == null ? "Amber data not in yet" : (net < 0 ? "Credit · Amber paid you" : "You paid Amber"), "hero");
+  if (net != null && net < 0) netTile.querySelector(".value").classList.add("credit");
+  $("tiles").append(
+    netTile,
+    tile("Solar made", fmt(t.solar, " kWh")),
+    tile("House used", fmt(t.house, " kWh")),
+    tile("Sold to grid", fmt(t.soldKwh, " kWh"), t.soldEarn != null ? "earned " + money(t.soldEarn) : ""),
+    tile("Bought from grid", fmt(t.boughtKwh, " kWh"), t.boughtCost != null ? "cost " + money(t.boughtCost) : ""),
+    tile("Battery range", t.socMin != null ? t.socMin + "–" + t.socMax + "%" : "–",
+      t.discharged != null ? fmt(t.discharged, " kWh") + " discharged" : ""),
+  );
+}
+
+// ---- charts
+const charts = {};
+function base(extra = {}) {
+  const grid = css("--grid"), ink2 = css("--ink-2");
+  return {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { position: "top", align: "start", labels: { color: ink2, boxWidth: 12, boxHeight: 12, usePointStyle: true } },
+      tooltip: { backgroundColor: css("--ink"), titleColor: css("--surface"), bodyColor: css("--surface"), padding: 10 },
+    },
+    scales: {
+      x: { grid: { display: false }, border: { color: css("--axis") }, ticks: { color: ink2, maxRotation: 0, autoSkipPadding: 16 } },
+      y: { grid: { color: grid }, border: { display: false }, ticks: { color: ink2 } },
+    },
+    ...extra,
+  };
+}
+const line = (label, data, color, extra = {}) => ({ label, data, borderColor: color, backgroundColor: color,
+  borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.2, spanGaps: true, ...extra });
+
+function drawWeek() {
+  const labels = full.map((d) => dayName(d.date));
+  const nets = full.map((d) => d.totals.net ?? null);
+  charts.bill?.destroy();
+  charts.bill = new Chart($("billChart"), {
+    type: "bar",
+    data: { labels, datasets: [{ label: "Net bill", data: nets, borderRadius: 4, borderSkipped: false,
+      backgroundColor: nets.map((v) => v < 0 ? css("--credit") : css("--cost")), maxBarThickness: 36 }] },
+    options: base({
+      plugins: { ...base().plugins, legend: { display: false },
+        tooltip: { ...base().plugins.tooltip, callbacks: { label: (c) => c.raw == null ? "No Amber data yet"
+          : c.raw < 0 ? "Credit " + money(-c.raw) : "Cost " + money(c.raw) } } },
+      scales: { ...base().scales, y: { ...base().scales.y, ticks: { color: css("--ink-2"), callback: (v) => money(v) } } },
+    }),
+  });
+
+  charts.energy?.destroy();
+  charts.energy = new Chart($("energyChart"), {
+    type: "bar",
+    data: { labels, datasets: [
+      { label: "Solar", data: full.map((d) => d.totals.solar ?? null), backgroundColor: css("--s-solar"), borderRadius: 4, maxBarThickness: 22 },
+      { label: "House", data: full.map((d) => d.totals.house ?? null), backgroundColor: css("--s-house"), borderRadius: 4, maxBarThickness: 22 },
+    ] },
+    options: base({ plugins: { ...base().plugins,
+      tooltip: { ...base().plugins.tooltip, callbacks: { label: (c) => c.dataset.label + ": " + fmt(c.raw, " kWh") } } } }),
+  });
+}
+
+let selected = latest ? latest.date : days[days.length - 1].date;
+function drawDay() {
+  const d = days.find((x) => x.date === selected);
+  const p = d.power, pr = d.prices;
+
+  charts.power?.destroy();
+  charts.power = new Chart($("powerChart"), {
+    type: "line",
+    data: { labels: p ? p.t : [], datasets: p ? [
+      line("Solar", p.solar, css("--s-solar")),
+      line("House", p.house, css("--s-house")),
+      line("Battery", p.battery, css("--s-battery")),
+    ] : [] },
+    options: base({ plugins: { ...base().plugins,
+      tooltip: { ...base().plugins.tooltip, callbacks: { label: (c) => c.dataset.label + ": " + (c.raw == null ? "–" : c.raw.toFixed(2) + " kW") } } } }),
+  });
+
+  charts.soc?.destroy();
+  charts.soc = new Chart($("socChart"), {
+    type: "line",
+    data: { labels: p ? p.t : [], datasets: p && p.soc ? [line("Charge level", p.soc, css("--s-battery"))] : [] },
+    options: base({
+      plugins: { ...base().plugins, legend: { display: false },
+        tooltip: { ...base().plugins.tooltip, callbacks: { label: (c) => "Charge " + Math.round(c.raw) + "%" } } },
+      scales: { ...base().scales, y: { ...base().scales.y, min: 0, max: 100 } },
+    }),
+  });
+
+  charts.price?.destroy();
+  charts.price = new Chart($("priceChart"), {
+    type: "line",
+    data: { labels: pr ? pr.t : [], datasets: pr ? [
+      line("Buy", pr.buy, css("--cost"), { stepped: "before", tension: 0 }),
+      line("Sell", pr.sell, css("--s-sell"), { stepped: "before", tension: 0 }),
+    ] : [] },
+    options: base({ plugins: { ...base().plugins,
+      tooltip: { ...base().plugins.tooltip, callbacks: { label: (c) => c.dataset.label + ": " + (c.raw == null ? "–" : c.raw.toFixed(1) + " c/kWh") } } } }),
+  });
+
+  for (const b of $("dayButtons").children) b.setAttribute("aria-pressed", b.dataset.date === selected);
+}
+
+for (const d of days) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.date = d.date;
+  b.textContent = d.date === DATA.today ? "Today so far" : dayName(d.date);
+  b.addEventListener("click", () => { selected = d.date; drawDay(); });
+  $("dayButtons").append(b);
+}
+
+// ---- table
+(function table() {
+  const head = ["Day", "Solar kWh", "House kWh", "Bought kWh", "Sold kWh", "Bought $", "Earned $", "Net bill", "Battery %"];
+  const tr = document.createElement("tr");
+  for (const h of head) { const th = document.createElement("th"); th.textContent = h; tr.append(th); }
+  const thead = document.createElement("thead"); thead.append(tr);
+  const tbody = document.createElement("tbody");
+  for (const d of [...days].reverse()) {
+    const t = d.totals;
+    const row = document.createElement("tr");
+    const cells = [d.date === DATA.today ? "Today so far" : dayName(d.date), fmt(t.solar), fmt(t.house), fmt(t.boughtKwh), fmt(t.soldKwh),
+      money(t.boughtCost), money(t.soldEarn), money(t.net), t.socMin != null ? t.socMin + "–" + t.socMax : "–"];
+    for (const c of cells) { const td = document.createElement("td"); td.textContent = c; row.append(td); }
+    tbody.append(row);
+  }
+  $("table").append(thead, tbody);
+})();
+
+function drawAll() { drawWeek(); drawDay(); }
+drawAll();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+</script>
+</body>
+</html>
